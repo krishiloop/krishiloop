@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { Camera, ChevronDown, CircleHelp, Mic, ReceiptText, RefreshCw, RotateCcw, Square, UserRound, Volume2 } from 'lucide-react';
 import { useI18n } from '../../lib/i18n';
 import { pickText } from '../../lib/format';
@@ -29,7 +29,19 @@ import { KrishiGuardSlot } from './climate'; // builder R: Climate-Smart Shield,
  * numbers people set, the confidence basis). When the planner abstains: a calm hand-off to the officer, with the reason
  * in plain words and the case number.
  */
-export function TodayTab({ onOpenReceipt, onTab }: { onOpenReceipt: (r: ReceiptRef) => void; onTab: (t: TabId) => void }) {
+export function TodayTab({
+  onOpenReceipt,
+  onTab,
+  art,
+  actions,
+}: {
+  onOpenReceipt: (r: ReceiptRef) => void;
+  onTab: (t: TabId) => void;
+  /** the phone app's picture for the decision card (the field, drawn at its growth stage) */
+  art?: (a: Action) => ReactNode;
+  /** the phone app's own actions under the decision (send by SMS, "I did this") */
+  actions?: (a: Action) => ReactNode;
+}) {
   const { t, lang } = useI18n();
   const st = useFarmer();
 
@@ -70,9 +82,10 @@ export function TodayTab({ onOpenReceipt, onTab }: { onOpenReceipt: (r: ReceiptR
         <div className="grid gap-3">
           <h2 className="sr-only-live">{t('fa.today.title')}</h2>
           <div key={plan.plan_id} className="fa-pop fa-arrive fa-decision" data-dec={toneOfLight(decision.traffic_light)} data-testid="fa-decision">
-            <DecisionCard action={decision} validTo={plan.valid_to} onOpenReceipt={() => open(decision)} />
+            <DecisionCard action={decision} validTo={plan.valid_to} onOpenReceipt={() => open(decision)} aside={art?.(decision)} />
           </div>
           <WhyThis action={decision} />
+          {actions?.(decision)}
         </div>
       ) : null}
 

@@ -149,6 +149,89 @@ test('Check a leaf: the camera opens directly, and the model reads a leaf on the
   await expect(page.getByTestId('fa-ai-card')).toBeVisible({ timeout: 180_000 }); // the 11.5 MB model loads once
   await expect(page.getByTestId('fa-ai-outcome')).toBeVisible();
   expect(api, 'the photo never left the phone').toEqual([]);
+  // the leaf diary keeps this check on the phone, and "My field book" counts it
+  await expect(page.getByTestId('m-diary').getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByTestId('m-diary')).toContainText('colour estimate, not the photo AI');
+  await expect(page.getByTestId('m-diary-trend')).toHaveCount(0); // one day of photos says nothing about the plant
+  await tab(page, 'receipts').click();
+  await expect(page.getByTestId('m-season-leaf')).toHaveText('1');
+});
+
+test('the new safeguards: advice older than a week says so, lite mode, and the Android app download', async ({ page }) => {
+  await page.goto(APP);
+  await expect(page.getByTestId('fa-decision')).toBeVisible();
+  await tab(page, 'receipts').click();
+  await expect(page.getByTestId('m-receipt').first()).toBeVisible();
+  await expect(page.getByTestId('m-season-nospray')).toHaveText(/^\d+$/);
+  await expect(page.getByTestId('m-rc-stale')).toHaveCount(0); // today's advice is not old
+  // the same phone, nine days later: every saved receipt says it is old
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('kl.m.saved') ?? '[]') as { at: number }[];
+    localStorage.setItem('kl.m.saved', JSON.stringify(saved.map((x) => ({ ...x, at: Date.now() - 9 * 86_400_000 }))));
+    sessionStorage.clear();
+  });
+  await page.goto(`${APP}&tab=receipts`);
+  await expect(page.getByTestId('m-rc-stale').first()).toContainText('This advice is 9 days old.');
+
+  await tab(page, 'help').click();
+  await expect(page.locator('html')).not.toHaveClass(/\blite\b/);
+  await page.getByTestId('m-lite-switch').check();
+  await expect(page.locator('html')).toHaveClass(/\blite\b/);
+  await expect(page.locator('html')).toHaveClass(/reduce-motion/);
+  await axe(page, 'Help with lite mode on');
+  await page.getByTestId('m-lite-switch').uncheck();
+  await expect(page.locator('html')).not.toHaveClass(/\blite\b/);
+  await expect(page.getByTestId('get-app-download')).toHaveAttribute('href', '/download/KrishiLoop.apk');
+  await expect(page.getByTestId('get-app-meta')).toContainText(/\d+ MB · version \d+\.\d+\.\d+ · Android 7\.0 or newer/);
+});
+
+test('the worst-day features: the field drawing, the on-phone signature check, SMS, "I did this", the field walk and sun mode', async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.goto(APP);
+  await expect(page.getByTestId('fa-decision')).toBeVisible();
+  // the field is drawn for this field, and the phone checked the receipt's signature itself (no server)
+  await expect(page.getByTestId('m-scene')).toHaveAttribute('aria-label', /^Drawing of the field: Rice, Tillering/);
+  await expect(page.getByTestId('m-seal')).toContainText('Checked on this phone');
+  await axe(page, 'Home with the field drawing');
+  // the advice as an SMS, handed to the phone's own SMS app
+  await page.getByTestId('m-sms-open').click();
+  await expect(page.getByTestId('m-sms-text')).toContainText('KrishiLoop: No spray needed.');
+  await expect(page.getByTestId('m-sms-count')).toContainText(/\d+ \/ 160 · 1 SMS/);
+  await expect(page.getByTestId('m-sms-send')).toHaveAttribute('href', /^sms:\?body=KrishiLoop%3A%20No%20spray%20needed/);
+  await axe(page, 'the SMS sheet');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('m-sms')).toHaveCount(0);
+  // "I did this" is the farmer's own word, and the field book counts it
+  await page.getByTestId('m-done').click();
+  await expect(page.getByTestId('m-done')).toHaveAttribute('aria-pressed', 'true');
+  await tab(page, 'receipts').click();
+  await expect(page.getByTestId('m-season-done')).toHaveText('1');
+  await expect(page.getByTestId('m-rc-phone').first()).toContainText('Signature checked on this phone');
+  await expect(page.getByTestId('m-rc-done-yes').first()).toHaveAttribute('aria-pressed', 'true');
+  await axe(page, 'My receipts with the field book');
+  // the field walk: three leaves, then the count (never a diagnosis)
+  await tab(page, 'leaf').click();
+  const buffer = await leaf(page);
+  for (let i = 1; i <= 3; i++) {
+    await page.getByTestId('m-walk-input').setInputFiles({ name: `leaf${i}.jpg`, mimeType: 'image/jpeg', buffer });
+    await expect(page.locator('.m-walk-slots img')).toHaveCount(i, { timeout: 180_000 }); // the model loads once
+  }
+  await page.getByTestId('m-walk-finish').click();
+  await expect(page.getByTestId('m-walk-result')).toContainText('of 3 leaves');
+  await expect(page.getByTestId('m-walk-result')).toContainText('It is not a diagnosis of the field.');
+  await expect(page.getByTestId('m-diary').getByRole('listitem')).toHaveCount(3); // every leaf of the walk is in the diary
+  await axe(page, 'the field walk result');
+  // sun mode: by hand, then by the light (a bright reading turns it on, room light turns it off again)
+  await tab(page, 'help').click();
+  await page.getByTestId('m-sun-on').click();
+  await expect(page.locator('html')).toHaveClass(/\bsun\b/);
+  await axe(page, 'Help in sun mode');
+  await page.getByTestId('m-sun-auto').click();
+  await expect(page.locator('html')).not.toHaveClass(/\bsun\b/);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('kl:lux', { detail: 40_000 })));
+  await expect(page.locator('html')).toHaveClass(/\bsun\b/);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('kl:lux', { detail: 300 })));
+  await expect(page.locator('html')).not.toHaveClass(/\bsun\b/);
 });
 
 test('Ask: a big microphone, a text box, and an answer with its receipt', async ({ page }) => {

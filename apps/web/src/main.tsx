@@ -15,11 +15,14 @@ import './features/farmer/install';
 import { bootLang } from './lib/i18n';
 import App from './App';
 import { reloadOnce } from './shell/PageGuard';
+import { inApp } from './lib/native';
 
 // The offline cache must never keep showing an old site after a deploy (owner, 20 Nov: the 19 Nov site with its old
 // hero kept appearing). registerSW in autoUpdate mode reloads the page once, as soon as a new version takes over. It is
 // loaded after the page, so it adds nothing to the first visit.
+// Inside the Android app the APK itself is the offline copy, so no worker is registered there.
 window.addEventListener('load', () => {
+  if (inApp) return;
   void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
 });
 // a page's code that is gone after a deploy (an old open tab): reload once to the new version, never a white screen

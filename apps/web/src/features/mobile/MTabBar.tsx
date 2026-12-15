@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { CircleHelp, House, Mic, ReceiptText, ScanLine, type LucideIcon } from 'lucide-react';
 import { useI18n, type Key } from '../../lib/i18n';
 import { fmtNum } from '../../lib/format';
+import { haptic } from '../../lib/native';
 
 export const M_TABS = ['home', 'leaf', 'ask', 'receipts', 'help'] as const;
 export type MTab = (typeof M_TABS)[number];
@@ -37,7 +38,9 @@ export function MTabBar({ value, onChange, recalled }: { value: MTab; onChange: 
 
   return (
     <nav className="m-tabbar" data-input={input} aria-label={t('m.tabs')}>
-      <div role="tablist" aria-label={t('m.tabs')} className="m-tabs">
+      <div role="tablist" aria-label={t('m.tabs')} className="m-tabs" data-on={value}>
+        {/* the marker slides to the chosen tab (it says where you went); a keyboard choice moves it without motion */}
+        <span className="m-tab-ind" style={{ transform: `translateX(${M_TABS.indexOf(value) * 100}%)` }} aria-hidden />
         {M_TABS.map((id, i) => {
           const Icon = ICON[id];
           const selected = id === value;
@@ -58,7 +61,10 @@ export function MTabBar({ value, onChange, recalled }: { value: MTab; onChange: 
               data-main={id === 'leaf' || undefined}
               data-testid={`m-tab-${id}`}
               onPointerDown={() => setInput('pointer')}
-              onClick={() => onChange(id)}
+              onClick={() => {
+                if (id !== value) haptic();
+                onChange(id);
+              }}
               onKeyDown={(e) => onKey(e, i)}
             >
               <span className="m-tab-icon">

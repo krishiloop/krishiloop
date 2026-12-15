@@ -1,0 +1,1085 @@
+/* The phone app's look. Loaded after mobile.css and farmer.css, and scoped to .m-app, so the website's /app demo is
+   untouched. Redone twice on the owner's word: 14 Dec ("cheap, AI slop") and 15 Dec ("gradient colours ... AI slop").
+
+   The rules now (DESIGN.md has them in full):
+   - PAPER AND INK. One cream sheet, ink text, one forest action colour.
+   - NO gradient washes, NO glass blur, NO tinted icon tiles, NO small-caps labels. Those four are what made it look
+     like a template.
+   - Colour lives in ONE place per screen: the drawing of the field on Home (FieldScene, flat paper shapes), and in
+     the marks that carry meaning (a stamp, a status dot, the action button).
+   - Lists are ledger pages: a figure, its words, a hairline. No boxes inside boxes.
+
+   Motion (transform and opacity only): the dock's marker slides to the chosen tab (300 ms, drawer curve); anything
+   pressed dips to 0.97 (140 ms); the field's plants rise once when the card arrives; rain falls while rain is in
+   the forecast. Nothing else moves by itself. */
+
+.m-app {
+  isolation: isolate;
+  --m-hair: color-mix(in oklab, var(--color-ink) 9%, transparent);
+  --m-shadow: 0 1px 1px rgb(20 38 28 / 0.04), 0 12px 28px -16px rgb(20 38 28 / 0.2);
+  --m-shadow-hero: 0 1px 1px rgb(20 38 28 / 0.05), 0 26px 50px -26px rgb(20 38 28 / 0.36);
+  --m-edge: 0 0 0 1px var(--m-hair);
+  --m-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+:root:not([data-theme="light"]) .m-app {
+  --m-hair: color-mix(in oklab, var(--color-ink) 13%, transparent);
+  --m-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 16px 30px -18px rgb(0 0 0 / 0.7);
+  --m-shadow-hero: 0 1px 0 rgb(0 0 0 / 0.3), 0 28px 54px -26px rgb(0 0 0 / 0.85);
+}
+
+.m-app .m-panel::before {
+  content: none;
+}
+
+/* labels read as words, not as small caps (the deck's eyebrow stays on the website) */
+.m-app .eyebrow {
+  font-size: 0.9rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-ink-2);
+}
+
+/* marks and chips read as words too: sentence case, the reading face */
+.m-app .chip {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* the welcome screens' bar: paper, no pastel wash */
+.m-app .m-ob-top.mesh {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.m-app .m-ob-top.mesh::before,
+.m-app .m-ob-top.mesh::after {
+  content: none;
+}
+
+/* the welcome's "What this app does": three lines on the page with hairlines (they were three coloured tiles) */
+.m-app .m-ob-what {
+  gap: 0;
+}
+.m-app .m-ob-what li {
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--m-hair);
+}
+.m-app .m-ob-what li:last-child {
+  border-bottom: 1px solid var(--m-hair);
+}
+.m-app .m-ob-what-icon[data-tone] {
+  width: 28px;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink-2);
+}
+
+/* ================================================================ app bar */
+.m-app .m-head {
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) max(20px, env(safe-area-inset-right, 0px)) 14px max(20px, env(safe-area-inset-left, 0px));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: 0 1px 0 transparent;
+  transition: box-shadow 200ms ease;
+}
+.m-app[data-scrolled] .m-head {
+  box-shadow: 0 1px 0 var(--m-hair);
+}
+.m-head-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.m-app .m-logo {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.m-app .m-head-meta {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink-3);
+}
+/* the language switch: a small segmented control with a paper thumb (48 px to touch, lighter to look at) */
+.m-app .m-lang {
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-ink) 7%, transparent);
+  overflow: visible;
+}
+.m-app .m-lang button {
+  position: relative;
+  min-width: 46px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.m-app .m-lang button::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.m-app .m-lang button[aria-pressed="true"] {
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow:
+    0 1px 2px rgb(20 38 28 / 0.16),
+    var(--m-edge);
+}
+.m-head-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+/* the crop is the title; its growth stage sits under it in the reading face */
+.m-app .m-farm {
+  display: block;
+  font-size: 2rem;
+  font-weight: 560;
+  line-height: 1.05;
+  letter-spacing: -0.016em;
+}
+.m-app .m-farm:lang(bn),
+.m-app .m-farm:lang(hi) {
+  font-size: 1.7rem;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.m-farm-dot {
+  display: none;
+}
+.m-farm-stage {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 520;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--color-ink-2);
+}
+.m-app .m-farm-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 8px;
+  font-size: 0.84rem;
+}
+/* away from Home the bar is short: the crop and its stage on one line (the page below needs the room) */
+.m-app:not([data-tab="home"]) .m-head {
+  padding-bottom: 10px;
+}
+.m-app:not([data-tab="home"]) .m-head-main {
+  margin-top: 2px;
+}
+.m-app:not([data-tab="home"]) .m-farm {
+  font-family: var(--font-sans);
+  font-size: 1.02rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.m-app:not([data-tab="home"]) .m-farm-dot,
+.m-app:not([data-tab="home"]) .m-farm-stage {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 500;
+}
+.m-app:not([data-tab="home"]) .m-farm-sub {
+  margin-top: 3px;
+  font-size: 0.8rem;
+}
+.m-app:not([data-tab="home"]) .m-head .officer-btn {
+  min-height: 40px;
+  box-shadow: var(--m-edge);
+}
+/* the Krishi officer: a paper pill with a terracotta pin (the one warm note in the bar) */
+.m-app .m-head .officer-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 0.84rem;
+  font-weight: 620;
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+.m-app .m-head .officer-btn svg {
+  color: var(--color-terracotta-ink);
+}
+.m-app .m-offline {
+  margin: 0 16px 6px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* ================================================================ the page, and every card on it */
+.m-app .m-panel {
+  padding-top: 10px;
+  padding-bottom: 132px;
+}
+.m-app .surface,
+.m-app .panel {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+/* buttons: flat forest, no gloss (the site's liquid buttons stay on the site) */
+.m-app .btn-primary {
+  background: var(--color-accent);
+  box-shadow: 0 12px 22px -14px color-mix(in oklab, var(--color-accent) 85%, transparent);
+}
+.m-app .btn-primary::before,
+.m-app .btn-primary::after {
+  content: none;
+}
+.m-app .btn-secondary {
+  border-color: transparent;
+  background: var(--color-card);
+  box-shadow: var(--m-edge);
+}
+
+/* ================================================================ dock: a floating paper pill (solid: no blur) */
+.m-app .m-tabbar {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: max(12px, env(safe-area-inset-left, 0px));
+  padding: 6px;
+  border: 0;
+  border-radius: 32px;
+  background: var(--color-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    var(--m-edge),
+    0 20px 40px -20px rgb(20 38 28 / 0.5);
+}
+/* the page fades into paper under the dock, so no line of text is ever cut by its edge */
+.m-app:not(.m-app-welcome)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: calc(112px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--color-paper) 48%);
+}
+.m-app .m-tabs {
+  position: relative;
+}
+.m-tab-ind {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20%;
+  pointer-events: none;
+  transition:
+    transform 300ms var(--m-drawer),
+    opacity 160ms ease;
+}
+.m-tab-ind::before {
+  content: "";
+  position: absolute;
+  inset: 0 6px;
+  border-radius: 24px;
+  background: color-mix(in oklab, var(--color-ink) 7%, transparent);
+}
+/* "Check a leaf" is its own raised button: no marker under it */
+.m-tabs[data-on="leaf"] .m-tab-ind {
+  opacity: 0;
+}
+.m-tabbar[data-input="key"] .m-tab-ind {
+  transition: none;
+}
+.m-app .m-tab {
+  position: relative;
+  gap: 2px;
+  min-height: 56px;
+  padding: 7px 2px 5px;
+  border-radius: 24px;
+  color: var(--color-ink-3);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.m-app .m-tab:lang(bn),
+.m-app .m-tab:lang(hi) {
+  font-size: 0.74rem;
+}
+.m-app .m-tab .m-tab-word {
+  white-space: nowrap;
+}
+.m-app .m-tab:not([data-main]) .m-tab-icon,
+.m-app .m-tab:not([data-main])[aria-selected="true"] .m-tab-icon {
+  width: 40px;
+  height: 28px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+.m-app .m-tab[aria-selected="true"] {
+  color: var(--color-ink);
+}
+.m-app .m-tab[data-main] .m-tab-icon {
+  width: 54px;
+  height: 54px;
+  margin-top: -24px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow:
+    0 0 0 5px var(--color-paper),
+    0 12px 22px -8px color-mix(in oklab, var(--color-accent) 75%, transparent);
+}
+.m-app .m-tab[data-main][aria-selected="true"] .m-tab-icon {
+  box-shadow:
+    0 0 0 5px var(--color-paper),
+    0 0 0 7px var(--color-accent),
+    0 12px 22px -8px color-mix(in oklab, var(--color-accent) 75%, transparent);
+}
+.m-app .m-toasts > div {
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ================================================================ Home: the field, then this week's advice */
+/* One card, read top to bottom: the drawing of this field (HomeExtras, FieldScene), the decision's pictogram as a
+   paper badge on the drawing's lower edge, the decision in the display face, the rule's own sentence, the stub. */
+.m-app .fa-decision > .panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--color-card);
+  box-shadow: var(--m-edge), var(--m-shadow-hero);
+}
+.m-app .fa-decision > .panel > div:first-child {
+  flex-direction: column;
+  gap: 0;
+  padding: 0 22px 20px;
+}
+.m-app .fa-decision > .panel > div:first-child > .m-hero-art {
+  position: relative;
+  order: -1;
+  align-self: stretch;
+  height: 184px;
+  margin: 0 -22px;
+}
+.m-app .fa-decision > .panel > div:first-child > span:first-child {
+  position: relative;
+  z-index: 1;
+  width: 68px;
+  height: 68px;
+  margin-top: -34px;
+  border-radius: 50%;
+  background: var(--color-card);
+  --pict-bg: var(--color-card) !important;
+  box-shadow: 0 0 0 5px var(--color-card);
+}
+.m-app .fa-decision > .panel > div:first-child > div {
+  margin-top: 10px;
+}
+.m-app .fa-decision .t-head {
+  font-size: 2.3rem;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+}
+.m-app .fa-decision .t-head:lang(bn),
+.m-app .fa-decision .t-head:lang(hi) {
+  font-size: 1.9rem;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.m-app .fa-decision .t-head + p {
+  margin-top: 10px;
+  font-size: 1.06rem;
+  line-height: 1.42;
+  color: var(--color-ink-2);
+}
+.m-app .fa-decision .mono {
+  margin-top: 14px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+/* the tear-off stub: a dashed line and two punched notches, then "Open the receipt" */
+.m-app .fa-decision > .panel > div:last-child {
+  position: relative;
+  padding: 6px 10px;
+  border-top: 1.5px dashed color-mix(in oklab, var(--color-ink) 18%, transparent);
+  background: transparent;
+}
+.m-app .fa-decision > .panel > div:last-child::before,
+.m-app .fa-decision > .panel > div:last-child::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-paper);
+  box-shadow: inset 0 0 0 1px var(--m-hair);
+}
+.m-app .fa-decision > .panel > div:last-child::before {
+  left: -10px;
+}
+.m-app .fa-decision > .panel > div:last-child::after {
+  right: -10px;
+}
+
+/* "Listen" is the first thing a farmer needs (forest); "Why this?" sits beside it on paper */
+.m-app .fa-why {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+}
+.m-app .fa-why > .flex {
+  gap: 10px;
+}
+.m-app .fa-why > .flex > span[aria-hidden] {
+  display: none;
+}
+.m-app .fa-why-btn {
+  min-height: 54px;
+  padding: 0 18px;
+  border-radius: 20px;
+  background: var(--color-card);
+  box-shadow: var(--m-edge), var(--m-shadow);
+  transition: transform 140ms var(--ease-out);
+}
+.m-app .fa-why > .flex > .fa-why-btn:first-child {
+  color: var(--color-ink);
+}
+.m-app .fa-why-btn:active {
+  transform: scale(0.97);
+}
+.m-app .fa-hear {
+  align-self: stretch;
+  min-height: 54px;
+  margin: 0;
+  padding: 0 20px;
+  border-radius: 20px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: 0 12px 22px -14px color-mix(in oklab, var(--color-accent) 85%, transparent);
+}
+.m-app .fa-why-body {
+  margin-top: 10px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-card);
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+
+/* "also this week": one sheet, a row per job. The kind keeps its colour in the small tile and its label only; a job
+   that needs care keeps that meaning as a dot on the tile (it was a coloured left edge). */
+.m-app .fa-also > ul {
+  gap: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-card);
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+.m-app .fa-also > ul > li + li {
+  border-top: 1px solid var(--m-hair);
+}
+.m-app .fa-row {
+  min-height: 72px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  box-shadow: none;
+  transition: background-color 120ms ease;
+}
+.m-app .fa-row:active {
+  transform: none;
+  background: color-mix(in oklab, var(--color-ink) 5%, transparent);
+}
+.m-app .fa-row .text-ink {
+  color: var(--color-ink);
+}
+.m-app .fa-row .text-ink-2 {
+  color: var(--color-ink-3);
+}
+.m-app .fa-row .text-ink-3 {
+  color: var(--color-ink-3);
+}
+.m-app .fa-row-tile {
+  width: 30px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink-2);
+}
+.m-app .fa-row-tile {
+  position: relative;
+}
+.m-app .fa-row:is([data-light="wait"], [data-light="stop"]) .fa-row-tile::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-wait);
+  box-shadow: 0 0 0 2.5px var(--color-card);
+}
+.m-app .fa-row[data-light="stop"] .fa-row-tile::after {
+  background: var(--color-stop);
+}
+
+/* the forecast the plan used: paper, with the sky only in its own marks */
+.m-app .fa-weather {
+  padding: 18px 16px 16px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+.m-app .fa-weather .eyebrow {
+  color: var(--color-eyebrow);
+}
+.m-app .fa-weather .text-ink,
+.m-app .fa-weather .mono {
+  color: var(--color-ink);
+}
+.m-app .fa-weather .text-ink-2 {
+  color: var(--color-ink-2);
+}
+.m-app .fa-weather .text-ink-3 {
+  color: var(--color-ink-3);
+}
+.m-app .fa-weather .bg-sunk {
+  background: var(--color-sunk);
+}
+.m-app .fa-weather .bg-card {
+  background: var(--color-card);
+}
+
+/* ================================================================ My receipts */
+/* my field book: a ledger page. A figure, its words, a hairline. */
+.m-app .m-season {
+  gap: 0;
+  padding: 6px 20px 18px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+.m-app .m-season-title {
+  padding: 14px 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--color-ink);
+}
+.m-app .m-season-title:lang(bn) {
+  font-size: 1.3rem;
+  letter-spacing: 0;
+}
+.m-app .m-season-grid {
+  display: block;
+}
+.m-app .m-season-grid > div {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--m-hair);
+  border-radius: 0;
+  background: transparent;
+}
+.m-app .m-season-grid dd {
+  flex: none;
+  width: 2.4ch;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+.m-app .m-season-grid dt {
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.m-app .m-season-note {
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--m-hair);
+  color: var(--color-ink-3);
+}
+.m-app .m-rc {
+  border-radius: 24px;
+}
+/* a receipt's pictogram sits on the paper itself (it was on a tinted tile) */
+.m-app .m-rc-open > .grid {
+  width: 40px;
+  border-radius: 0;
+  background: transparent;
+  --pict-bg: var(--color-card) !important;
+}
+.m-rc-phone {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-go);
+}
+.m-rc-phone.is-bad {
+  color: var(--color-stop);
+}
+.m-rc-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--m-hair);
+  font-size: 0.92rem;
+}
+.m-rc-done > span {
+  flex: 1;
+  color: var(--color-ink-2);
+}
+.m-rc-done button {
+  min-width: 60px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 620;
+  box-shadow: var(--m-edge);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out);
+}
+.m-rc-done button:active {
+  transform: scale(0.97);
+}
+.m-rc-done button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: none;
+}
+
+/* ================================================================ Check a leaf, Help */
+/* three tips as a numbered line of words (they were three tinted tiles) */
+.m-app .m-tips {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-ink);
+  box-shadow: none;
+}
+.m-app .m-tips-sub {
+  font-size: 1.04rem;
+  color: var(--color-ink);
+}
+.m-app .m-tips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 10px;
+  counter-reset: tip;
+}
+.m-app .m-tips-row li {
+  display: flex;
+  gap: 7px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 0.88rem;
+  font-weight: 550;
+  color: var(--color-ink-2);
+  text-align: left;
+  counter-increment: tip;
+}
+.m-app .m-tips-row li::before {
+  content: counter(tip);
+  font-family: var(--font-mono);
+  color: var(--color-ink-3);
+}
+.m-app .m-diary-row {
+  padding: 12px;
+}
+.m-app .m-diary-thumb {
+  border-radius: 16px;
+}
+.m-app .m-link {
+  border: 0;
+  border-radius: 20px;
+  background: var(--color-card);
+  box-shadow: var(--m-edge);
+}
+
+/* ================================================================ weather warnings (the Climate Shield, on Home) */
+/* one sheet, a row per hazard with a hairline between them (they were boxes inside a box); a warning keeps its wash */
+.m-app .kg-card {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+.m-app .kg-checks {
+  gap: 0;
+}
+/* the hazards' pictures sit on the paper itself (they were on tinted tiles) */
+.m-app .kg-root :is(.kg-shield-mark, .kg-shield-mark[class], .kg-check-icon) {
+  width: 30px;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.m-app .kg-check {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.m-app .kg-check + .kg-check {
+  border-top: 1px solid var(--m-hair);
+}
+.m-app .kg-check.is-warn {
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--color-stop-wash) 70%, transparent);
+}
+.m-app .kg-check.is-warn + .kg-check,
+.m-app .kg-check + .kg-check.is-warn {
+  border-top-color: transparent;
+}
+.m-app .kg-check-row {
+  padding-inline: 2px;
+}
+.m-app .kg-hear {
+  border-color: transparent;
+  background: var(--color-card);
+  box-shadow: var(--m-edge);
+}
+
+/* "Find your nearest Krishi officer": one paper row, the pin on the paper itself */
+.m-app .near-entry {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+.m-app .near-ic {
+  width: 30px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink-2);
+}
+
+/* Help: "Call my officer" stays the one warm card, without its outline */
+.m-app .m-officer {
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+.m-app .m-officer-icon {
+  width: 32px;
+  background: none;
+  color: var(--color-terracotta-ink);
+}
+.m-app .m-officer-sub {
+  color: var(--color-ink-2);
+}
+
+/* ================================================================ the field, drawn (FieldScene) */
+.fs {
+  display: block;
+  width: 100%;
+  height: 100%;
+  --fs-sky: #e3eeea;
+  --fs-sun: #e59f88;
+  --fs-far: #bed2bc;
+  --fs-palm: #8fb092;
+  --fs-water: #cde3e6;
+  --fs-ripple: #aacdd4;
+  --fs-soil: #ead7c6;
+  --fs-ridge: #d6b9a1;
+  --fs-r1: #86b481;
+  --fs-r2: #4f8f5c;
+  --fs-r3: #2c6a3c;
+  --fs-grain: #c07f5b;
+  --fs-cloud: #fcfaf5;
+  --fs-cloud-shade: #d6cfe6;
+  --fs-rain: #5f93ad;
+}
+:root:not([data-theme="light"]) .fs {
+  --fs-sky: #143524;
+  --fs-sun: #ef9e80;
+  --fs-far: #1f4a34;
+  --fs-palm: #2f6447;
+  --fs-water: #17424c;
+  --fs-ripple: #25616d;
+  --fs-soil: #3b2a20;
+  --fs-ridge: #50392b;
+  --fs-r1: #3f7d55;
+  --fs-r2: #63a06f;
+  --fs-r3: #94cb90;
+  --fs-grain: #ef9e80;
+  --fs-cloud: #c9d3c8;
+  --fs-cloud-shade: #3a3266;
+  --fs-rain: #a8d1df;
+}
+.fs-sky { fill: var(--fs-sky); }
+.fs-sun { fill: var(--fs-sun); }
+.fs-far { fill: var(--fs-far); }
+.fs-palm path { fill: var(--fs-palm); }
+.fs-palm .fs-trunk { fill: none; stroke: var(--fs-palm); stroke-width: 3; stroke-linecap: round; }
+.fs-water { fill: var(--fs-water); }
+.fs-ripple { fill: none; stroke: var(--fs-ripple); stroke-width: 2; stroke-linecap: round; }
+.fs-soil { fill: var(--fs-soil); }
+.fs-ridge { fill: none; stroke: var(--fs-ridge); stroke-width: 9; }
+.fs-r1 { fill: var(--fs-r1); }
+.fs-r2 { fill: var(--fs-r2); }
+.fs-r3 { fill: var(--fs-r3); }
+.fs-grain { fill: var(--fs-grain); }
+.fs-cloud path { fill: var(--fs-cloud); }
+.fs-cloud .fs-cloud-shade { fill: var(--fs-cloud-shade); }
+.fs-rain { fill: none; stroke: var(--fs-rain); stroke-width: 2.2; stroke-linecap: round; animation: fs-rain 1100ms linear infinite; }
+/* the crop has grown to this stage: each plant rises once, from most of its height (never from nothing) */
+.fs-tuft {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fs-rise 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 16ms);
+}
+@keyframes fs-rise {
+  from {
+    opacity: 0;
+    transform: scaleY(0.7);
+  }
+}
+@keyframes fs-rain {
+  from {
+    opacity: 0;
+    transform: translate(4px, -11px);
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-4px, 11px);
+  }
+}
+html.reduce-motion :is(.fs-tuft, .fs-rain) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.fs-tuft, .fs-rain) {
+    animation: none;
+  }
+}
+/* "Checked on this phone": an ink stamp on the picture's corner (the phone checked the receipt's signature itself) */
+.m-seal {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 10px 5px 8px;
+  border: 1.5px solid var(--color-go);
+  border-radius: 8px;
+  background: var(--color-card);
+  color: var(--color-go);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transform: rotate(-3deg);
+}
+
+/* ---- under the decision: send by SMS, "I did this" (one paper bar, a hairline between the two) */
+.m-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--color-card);
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+.m-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 620;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.m-act + .m-act {
+  border-left: 1px solid var(--m-hair);
+}
+.m-act:active {
+  background: color-mix(in oklab, var(--color-ink) 5%, transparent);
+}
+.m-act[aria-pressed="true"] {
+  color: var(--color-go);
+}
+.m-sms-text {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--color-sunk);
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ================================================================ field walk (FieldWalk) */
+.m-walk {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--color-card);
+  box-shadow: var(--m-edge), var(--m-shadow);
+}
+.m-walk-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.m-walk-title:lang(bn) {
+  font-size: 1.3rem;
+  letter-spacing: 0;
+}
+.m-walk-sub,
+.m-walk-note,
+.m-walk-last {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.42;
+  color: var(--color-ink-2);
+}
+.m-walk-note,
+.m-walk-last {
+  font-size: 0.86rem;
+}
+.m-walk-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+.m-walk-slots li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background: var(--color-sunk);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--m-hair);
+}
+.m-walk-slots li[data-state="next"] {
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+.m-walk-slots img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.m-walk-mark {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-go);
+  color: var(--color-card);
+  box-shadow: 0 0 0 2px var(--color-card);
+}
+.m-walk-slots li[data-state="unsure"] .m-walk-mark {
+  background: var(--color-wait);
+}
+.m-walk-btns {
+  display: grid;
+  gap: 8px;
+}
+.m-walk-result {
+  display: grid;
+  gap: 12px;
+}
+.m-walk-result ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-walk-result li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--m-hair);
+}
+.m-walk-result li b {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 560;
+}

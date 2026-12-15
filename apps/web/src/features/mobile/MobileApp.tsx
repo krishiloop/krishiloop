@@ -6,14 +6,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { WifiOff } from 'lucide-react';
 import { useI18n } from '../../lib/i18n';
-import { Toaster } from '../../ui/Toast';
+import { Toaster, toast } from '../../ui/Toast';
 import { attach, init, loadPlan, useFarmer } from '../farmer/farmerStore';
-import { useHeld } from '../farmer/receipts';
+import { held, refreshStatuses, useHeld } from '../farmer/receipts';
 import type { TabId } from '../farmer/TabBar';
 import { TodayTab } from '../farmer/TodayTab';
 import { AskTab } from '../farmer/AskTab';
 import { ReceiptSheet, type ReceiptRef } from '../farmer/ReceiptSheet';
-import { shownVerdict, startSaving, useSaved, type SavedReceipt } from './saved';
+import { checkOlder, savedStore, shownVerdict, startSaving, useSaved, type SavedReceipt } from './saved';
+import { HomeActions, HomeArt } from './HomeExtras';
+import { startSun } from '../../lib/sun';
 import { useOnline, welcomed, setWelcomed } from './platform';
 import { MHeader } from './MHeader';
 import { isMTab, mPanelId, mTabId, MTabBar, type MTab } from './MTabBar';
@@ -26,6 +28,8 @@ import HelpTab from './HelpTab';
 import { Onboarding } from './Onboarding';
 import '../farmer/farmer.css';
 import './mobile.css';
+import './mobile-premium.css';
+import './mobile-sun.css';
 
 
 /** The farmer app's tab names, as the reused screens (Today, Ask, the leaf check) ask for them. */
@@ -58,6 +62,8 @@ export default function MobileApp() {
 
   useEffect(() => attach(), []);
   useEffect(() => startSaving(), []);
+  // sun mode follows the phone's light sensor while the phone app is open
+  useEffect(() => startSun(), []);
   useEffect(() => {
     void init({ fieldId: params.get('field'), profileId: params.get('profile') });
     // once, on arrival
@@ -77,6 +83,37 @@ export default function MobileApp() {
   useEffect(() => {
     void import('../../shell/botanicArt').then((m) => m.startBotanicArt());
   }, []);
+
+  // The connection came back (on any tab): check every saved receipt again at once, so a rule withdrawn while the phone
+  // was offline shows as withdrawn without the farmer having to look for it.
+  const wasOffline = useRef(!online);
+  useEffect(() => {
+    if (!online) {
+      wasOffline.current = true;
+      return;
+    }
+    if (!wasOffline.current) return;
+    wasOffline.current = false;
+    const since = Date.now();
+    void Promise.all([refreshStatuses(), checkOlder()]).then(() => {
+      // say "checked again" only if a checker really answered: an unreachable server changes nothing and is not a check
+      const real = (s: string | undefined) => s === 'authentic' || s === 'recalled' || s === 'invalid';
+      const checked = Object.values(held.get().status).some((x) => x.at >= since && real(x.s)) || savedStore.get().some((x) => (x.last?.at ?? 0) >= since);
+      if (checked) toast(t('m.back'), { tone: 'info', ms: 4000 });
+    });
+  }, [online, t]);
+
+  // the app bar sits flat on the page; a hairline appears under it once the page has scrolled (an attribute, set
+  // straight on the node: no render per scroll frame)
+  useEffect(() => {
+    const el = scroller.current;
+    const app = el?.closest<HTMLElement>('.m-app');
+    if (!el || !app) return;
+    const on = () => app.toggleAttribute('data-scrolled', el.scrollTop > 6);
+    on();
+    el.addEventListener('scroll', on, { passive: true });
+    return () => el.removeEventListener('scroll', on);
+  }, [welcome, tab]);
 
   const go = useCallback((next: MTab) => {
     setTab(next);
@@ -104,7 +141,7 @@ export default function MobileApp() {
   }
 
   return (
-    <div className="m-app" data-testid="m-app" data-sheet={receipt || qr ? 'open' : undefined}>
+    <div className="m-app" data-testid="m-app" data-tab={tab} data-sheet={receipt || qr ? 'open' : undefined}>
       <MHeader />
       {!online && (
         <p className="m-offline" role="status" data-testid="m-offline">
@@ -117,7 +154,7 @@ export default function MobileApp() {
         <div key={tab} role="tabpanel" id={mPanelId(tab)} aria-labelledby={mTabId(tab)} className="m-panel" data-testid={`m-panel-${tab}`}>
           <div className="botanic-art botanic-bg--rice" aria-hidden />
           {tab === 'home' && (
-            <TodayTab onOpenReceipt={setReceipt} onTab={fromFarmer} />
+            <TodayTab onOpenReceipt={setReceipt} onTab={fromFarmer} art={(a) => <HomeArt action={a} />} actions={(a) => <HomeActions action={a} />} />
           )}
           {tab === 'leaf' && <LeafTab onTab={fromFarmer} />}
           {tab === 'ask' && <AskTab onOpenReceipt={setReceipt} />}

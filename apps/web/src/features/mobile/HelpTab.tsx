@@ -1,8 +1,11 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Globe, Headset, Moon, PanelsTopLeft, RotateCcw, Sun } from 'lucide-react';
+import { ArrowUpRight, Feather, Globe, Headset, Moon, PanelsTopLeft, RotateCcw, Sun } from 'lucide-react';
 import { setLang, useI18n } from '../../lib/i18n';
 import { setTheme, useTheme } from '../../lib/theme';
+import { setLite, useLite } from '../../lib/motionPref';
+import { setSunPref, useSunPref } from '../../lib/sun';
+import { GetApp } from './GetApp';
 import { cx } from '../../lib/cx';
 import { useApiState } from '../../lib/api/client';
 import { DataMark } from '../../ui/DataMark';
@@ -27,6 +30,8 @@ export default function HelpTab({ onRestart }: { onRestart: () => void }) {
   const st = useFarmer();
   const api = useApiState();
   const theme = useTheme();
+  const lite = useLite();
+  const sun = useSunPref();
   const [visit, setVisit] = useState(false);
   // the drawer stays mounted after its first opening, so it can close with its exit motion
   const [booked, setBooked] = useState(false);
@@ -90,7 +95,29 @@ export default function HelpTab({ onRestart }: { onRestart: () => void }) {
             {t('m.help.dark')}
           </button>
         </div>
+        <h3 id="m-sun-title" className="eyebrow mt-5">
+          {t('m.sun.title')}
+        </h3>
+        <p className="mt-1 text-sm text-ink-2">{t('m.sun.sub')}</p>
+        <div className="seg m-seg mt-3" role="group" aria-labelledby="m-sun-title" data-testid="m-sun">
+          {(['auto', 'on', 'off'] as const).map((p) => (
+            <button key={p} type="button" aria-pressed={sun === p} onClick={() => setSunPref(p)} data-testid={`m-sun-${p}`}>
+              {t(`m.sun.${p}`)}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-ink-3">{t('m.sun.autoNote')}</p>
+        <label className="m-lite" data-testid="m-lite">
+          <Feather size={20} aria-hidden className="flex-none" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t('m.lite.title')}</span>
+            <span className="block text-sm text-ink-2">{t('m.lite.sub')}</span>
+          </span>
+          <input type="checkbox" role="switch" checked={lite} onChange={(e) => setLite(e.target.checked)} className="m-switch" data-testid="m-lite-switch" />
+        </label>
       </section>
+
+      <GetApp className="surface m-card" />
 
       <section className="surface m-card grid gap-4" aria-labelledby="m-farm-title">
         <div>

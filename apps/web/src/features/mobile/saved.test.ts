@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeSaved, shownVerdict, type SavedReceipt } from './saved';
+import { ageDays, mergeSaved, season, shownVerdict, STALE_DAYS, type SavedReceipt } from './saved';
 import type { HeldReceipt, StatusInfo } from '../farmer/receipts';
 import type { Receipt } from '../../lib/api/types';
 
@@ -53,5 +53,27 @@ describe('receipts saved on the phone', () => {
     expect(shownVerdict(x, undefined)).toMatchObject({ s: 'authentic', fresh: false });
     expect(shownVerdict(r('b', 1), undefined)).toEqual({ s: 'unknown', fresh: false });
     expect(shownVerdict(r('b', 1), { s: 'checking', at: 1 })).toEqual({ s: 'checking', fresh: false });
+  });
+
+  it('counts the season from the receipts: a withdrawn one counts only as withdrawn', () => {
+    const adv = (id: string, decision: string): SavedReceipt => ({ ...r(id, 1), receipt: { advice: { decision } } as unknown as Receipt });
+    // "I did this" is the farmer's own word: counted, but never for advice that was withdrawn
+    const saved = [
+      { ...adv('a', 'dont_spray'), done: 'yes' as const },
+      { ...adv('b', 'dont_spray'), done: 'no' as const },
+      adv('c', 'spray'),
+      adv('d', 'recheck'),
+      { ...adv('e', 'dont_spray'), done: 'yes' as const, last: { s: 'recalled' as const, at: 5 } },
+    ];
+    expect(season(saved, {})).toEqual({ total: 5, noSpray: 2, act: 1, withdrawn: 1, done: 1 });
+    // a recall that arrives in this visit moves its receipt from "no spray" to "withdrawn"
+    expect(season(saved, { a: { s: 'recalled', at: 9 } })).toEqual({ total: 5, noSpray: 1, act: 1, withdrawn: 2, done: 0 });
+  });
+
+  it('knows how old advice is, in whole days', () => {
+    const now = 1_000 * 86_400_000;
+    expect(ageDays(now - 86_400_000 + 1, now)).toBe(0);
+    expect(ageDays(now - STALE_DAYS * 86_400_000, now)).toBe(STALE_DAYS);
+    expect(ageDays(now + 5_000, now)).toBe(0); // a phone clock set back never gives a negative age
   });
 });

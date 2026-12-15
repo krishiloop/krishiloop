@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app icon's long-press shortcuts (res/xml/shortcuts.xml). Everything else the app says comes from the web app. -->
+<resources>
+    <string name="sc_leaf">Check a leaf</string>
+    <string name="sc_ask">Ask</string>
+    <string name="sc_receipts">My receipts</string>
+</resources>

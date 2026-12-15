@@ -1174,9 +1174,184 @@ section[aria-labelledby="bento-title"] .surface {
 }
 @media (min-width: 1024px) {
   .ph-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-    gap: 64px;
+    grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr);
+    gap: 40px;
   }
+  /* three columns: the headline is a size down here, so it stays three lines beside the farmer */
+  .ph-grid .t-title {
+    font-size: clamp(2.2rem, 3.4vw, 3.2rem);
+  }
+}
+/* the download card and the "open in the browser" button, one under the other */
+.ph-get {
+  clear: both; /* under the farmer (a float beside the title), at the column's full width */
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  max-width: 400px;
+  margin-top: 28px;
+}
+.ph-get .getapp {
+  width: 100%;
+  padding: 18px;
+  border: 1px solid var(--color-rule);
+  border-radius: 24px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-pop);
+}
+/* the Android phone: a plain bezel around the app's real screens; the one chosen in the list beside it is shown */
+.ph-phone {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: 0;
+}
+.ph-phone-frame {
+  position: relative;
+  width: min(72vw, 280px);
+  aspect-ratio: 9 / 20;
+  border-radius: 42px;
+  background: var(--color-forest, #14261c);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.14),
+    var(--shadow-pop);
+}
+.ph-phone-frame img {
+  position: absolute;
+  inset: 9px;
+  width: calc(100% - 18px);
+  height: calc(100% - 18px);
+  border-radius: 33px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.ph-phone-frame img.is-on {
+  opacity: 1;
+}
+/* beside the phone: what is new (a list that drives the phone), then the QR card */
+.ph-side {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+/* One hard day, six moments, set as lines of type on a ruled page: what goes wrong (small, left), what the app does
+   (the display face), one plain sentence. No icons, no tiles, no tints: the chosen line is ink, the others are grey,
+   and an ink bar beside it shows how long it stays while the day walks by itself. */
+.ph-lead {
+  max-width: 34ch;
+  margin: 14px 0 0;
+  font-size: 1.06rem;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+.ph-new {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-rule-2);
+}
+.ph-new li {
+  border-bottom: 1px solid var(--color-rule-2);
+}
+.ph-new button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  gap: 2px 12px;
+  width: 100%;
+  padding: 12px 4px 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-3);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+.ph-new-when {
+  grid-row: span 2;
+  padding-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.ph-new b {
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  font-weight: 560;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.ph-new b:is(:lang(bn), :lang(hi)) {
+  font-size: 1.12rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.ph-new-sub {
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ph-new button:hover {
+    color: var(--color-ink-2);
+  }
+}
+.ph-new button[aria-pressed="true"] {
+  color: var(--color-ink);
+}
+.ph-new button[aria-pressed="true"] .ph-new-sub {
+  color: var(--color-ink-2);
+}
+.ph-new button[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 12px auto 12px 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transform-origin: top;
+}
+/* on a phone the moment sits above its line, so the line has the whole width */
+@media (max-width: 640px) {
+  .ph-new button {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ph-new-when {
+    grid-row: auto;
+    padding-top: 0;
+  }
+}
+/* while the day walks by itself, the bar fills over the step (constant speed) */
+.ph-new[data-run] button[aria-pressed="true"]::before {
+  /* endless on purpose: the bar is made anew with each step, so one lap is one step */
+  animation: ph-step var(--step, 4500ms) linear infinite;
+}
+@keyframes ph-step {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+/* the hero's one-line download link, under its two buttons */
+.kg-apk {
+  position: relative; /* above the hero's line art */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+}
+.kg-apk:hover {
+  text-decoration-color: currentColor;
 }
 .ph-points {
   display: grid;

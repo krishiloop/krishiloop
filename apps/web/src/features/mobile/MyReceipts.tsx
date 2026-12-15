@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, Copy, House, QrCode, Share2, WifiOff } from 'lucide-react';
+import { ChevronRight, Copy, History, House, QrCode, Share2, ShieldAlert, ShieldCheck, WifiOff } from 'lucide-react';
 import { useI18n } from '../../lib/i18n';
 import { fmtDate, fmtNum, pickText } from '../../lib/format';
 import { cx } from '../../lib/cx';
@@ -14,8 +14,10 @@ import { toneOfLight } from '../../ui/Chip';
 import { TONE_TILE } from '../../ui/Receipt';
 import { refreshStatuses, useHeld } from '../farmer/receipts';
 import type { ReceiptRef } from '../farmer/ReceiptSheet';
-import { checkOlder, shownVerdict, useSaved, type SavedReceipt } from './saved';
+import { ageDays, checkOlder, markDone, shownVerdict, STALE_DAYS, usePhoneChecks, useSaved, type SavedReceipt } from './saved';
+import { SeasonRecord } from './SeasonRecord';
 import { useOnline } from './platform';
+import { send } from './share';
 
 /** When the verdict was given, in the phone's words: "14:05" today, "18 Nov, 14:05" on another day. */
 function whenText(at: number, lang: Parameters<typeof fmtDate>[1]): string {
@@ -31,22 +33,7 @@ async function linkFor(id: string): Promise<{ url: string; code: string | null }
 }
 
 async function shareReceipt(x: SavedReceipt, title: string, t: ReturnType<typeof useI18n>['t']) {
-  const { url } = await linkFor(x.id);
-  const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
-  if (typeof nav.share === 'function') {
-    try {
-      await nav.share({ title: 'KrishiLoop', text: title, url });
-      return;
-    } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return;
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(url);
-    toast(t('m.qr.copied'));
-  } catch {
-    toast(t('m.qr.copyFail'), { tone: 'info' });
-  }
+  await send(title, (await linkFor(x.id)).url, t);
 }
 
 /**
@@ -88,6 +75,7 @@ export function MyReceipts({ onOpen, onQr, onHome }: { onOpen: (r: ReceiptRef) =
           {t('m.rc.count', { n: fmtNum(saved.length, lang) })}
         </p>
       </div>
+      <SeasonRecord />
       {!online && (
         <p className="fa-note" role="status" data-testid="m-rc-old">
           <WifiOff size={16} aria-hidden className="flex-none" />
@@ -113,6 +101,8 @@ function Row({ x, now, onOpen, onQr }: { x: SavedReceipt; now: Parameters<typeof
   const v = shownVerdict(x, now);
   const recalled = v.s === 'recalled';
   const word = advice?.decision ? t(`ui.decision.${advice.decision}`) : '';
+  const days = ageDays(x.at);
+  const phone = usePhoneChecks()[x.id];
 
   return (
     <div className={cx('surface m-rc', recalled && 'is-recalled')} data-testid="m-receipt" data-status={v.s}>
@@ -144,10 +134,33 @@ function Row({ x, now, onOpen, onQr }: { x: SavedReceipt; now: Parameters<typeof
           </span>
         )}
       </div>
+      {phone && (
+        <p className={cx('m-rc-phone', !phone.ok && 'is-bad')} data-testid="m-rc-phone" data-ok={phone.ok}>
+          {phone.ok ? <ShieldCheck size={16} aria-hidden className="flex-none" /> : <ShieldAlert size={16} aria-hidden className="flex-none" />}
+          {t(phone.ok ? 'm.rc.phoneOk' : 'm.rc.phoneBad')}
+        </p>
+      )}
       {recalled && (
         <p className="m-rc-now" data-testid="m-rc-withdrawn">
           {t('m.rc.withdrawn')}
         </p>
+      )}
+      {!recalled && days >= STALE_DAYS && (
+        <p className="m-rc-stale" data-testid="m-rc-stale">
+          <History size={16} aria-hidden className="flex-none" />
+          {t('m.rc.stale', { n: fmtNum(days, lang) })}
+        </p>
+      )}
+      {!recalled && (
+        <div className="m-rc-done" role="group" aria-label={t('m.done.q')}>
+          <span>{t('m.done.q')}</span>
+          <button type="button" aria-pressed={x.done === 'yes'} onClick={() => markDone(x.id, 'yes')} data-testid="m-rc-done-yes">
+            {t('m.done.y')}
+          </button>
+          <button type="button" aria-pressed={x.done === 'no'} onClick={() => markDone(x.id, 'no')} data-testid="m-rc-done-no">
+            {t('m.done.n')}
+          </button>
+        </div>
       )}
       <div className="m-rc-actions">
         <button type="button" className="btn btn-secondary" onClick={onQr} data-testid="m-rc-qr">

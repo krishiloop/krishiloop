@@ -36,3 +36,11 @@ describe('the SMS preview counter', () => {
     expect(smsInfo(text)).toMatchObject({ unicode: false, segments: 1 });
   });
 });
+
+describe('the link that opens the phone\'s SMS app', () => {
+  it('carries the whole text, Bangla included', async () => {
+    const { smsHref } = await import('./sms');
+    expect(smsHref('KrishiLoop: No spray needed. Check: https://x.y/v/7KQ2')).toBe('sms:?body=KrishiLoop%3A%20No%20spray%20needed.%20Check%3A%20https%3A%2F%2Fx.y%2Fv%2F7KQ2');
+    expect(decodeURIComponent(smsHref('স্প্রে লাগবে না').slice('sms:?body='.length))).toBe('স্প্রে লাগবে না');
+  });
+});

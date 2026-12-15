@@ -6,6 +6,7 @@ import { cx } from '../lib/cx';
 
 // the QR code and its words load only when someone opens the panel (nothing added to any first visit)
 const OpenOnPhone = lazy(() => import('../features/mobile/OpenOnPhone').then((m) => ({ default: m.OpenOnPhone })));
+const GetApp = lazy(() => import('../features/mobile/GetApp').then((m) => ({ default: m.GetApp })));
 
 /**
  * "Phone app" in the site's top bar (owner, 20 Nov: "the mobile app QR code and link need to be easy to find, maybe in
@@ -48,6 +49,7 @@ export function PhoneAppButton({ className }: { className?: string }) {
         <div id="nav-phone-panel" className="nav-phone-panel glass" role="group" aria-label={t('ui.nav.phoneApp')} data-testid="nav-phone-panel">
           <Suspense fallback={<span className="skeleton block h-[220px] w-full rounded-[14px]" aria-hidden />}>
             <OpenOnPhone compact />
+            <GetApp compact />
           </Suspense>
           <Link to="/m" className="nav-phone-open press" data-testid="nav-phone-open">
             {t('ui.phone.open')} <ArrowRight size={16} aria-hidden />

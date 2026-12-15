@@ -106,6 +106,20 @@ Every recommendation is a signed **W3C Verifiable Credential** (`eddsa-jcs-2022`
 </tr>
 </table>
 
+### An Android app built for the worst day in the field
+The phone app is also an **Android APK** ([`apps/android`](apps/android/README.md), about 17 MB, Android 7.0 or newer), downloaded from the website. Every screen, the leaf model and the voice clips are inside it, so it runs in airplane mode. It is made for the day when things go wrong:
+
+| When | What the app does |
+|---|---|
+| **No signal** | The whole app opens anyway: this week's advice, the leaf check and the receipts are inside the APK. |
+| **One sick leaf** | **Field walk:** five leaves from different places, read on the phone, then a count (never a field diagnosis). |
+| **"Is it real?"** | **Checked on this phone:** the receipt's Ed25519 signature is verified on the phone with no server. A withdrawal still needs the internet, and the app says so. |
+| **A neighbour with a button phone** | **Send by SMS:** the advice and its check code open in the phone's own SMS app. Smartphone ownership is 26% in rural Bangladesh (GSMA, 2024). |
+| **Noon sun** | **Sun mode:** black on white and larger words, switched on by the phone's light sensor. |
+| **The next farmer** | **Pass it on:** one phone sends the app to the next by Quick Share or Bluetooth. |
+
+Also in the app: the **field book** (a ledger of receipts, "No spray needed" weeks, the farmer's own "I did this", leaf checks and walks; no money, yield or carbon claim), the **leaf diary**, the **old-advice guard** (advice older than a week says so; receipts are checked again when the signal returns) and **lite mode** for old phones.
+
 ## How it is different
 
 | | A typical AI chat answer | KrishiLoop |
@@ -184,6 +198,7 @@ python -m venv .venv
 | Path | What lives there |
 |---|---|
 | `apps/web/` | The website and both apps (farmer app `/app`, phone app `/m`), offline photo model, maps, voice |
+| `apps/android/` | The Android app: a small native shell that serves the built phone app from inside the APK (no Gradle; `build.sh`) |
 | `services/engine/` | Weather snapshot, rule evaluation (a missing fact is never "no risk"), deterministic planner, dose and brand validator |
 | `services/ask/` | The LangGraph question router (hybrid retrieval, safety screen, abstain to officer) |
 | `services/trust/` | W3C Verifiable Credentials (`eddsa-jcs-2022`), status lists, did:web, recall |
@@ -205,6 +220,7 @@ python -m venv .venv
 - The photo model's weights are **research weights trained on PlantWild (CC BY-NC-ND 4.0), non-commercial**; a commercial version would retrain on licence-checked data.
 - Office locations are upazila centres, marked approximate; officer names and phones are shown only as the government publishes them.
 - Input savings and loss reduction will be measured in a pilot; they are not measured yet.
+- The Android app is checked on an **emulator only** (Android 16, airplane mode); a real phone, older Android versions and the Play Store are not checked yet. Its season record counts receipts: it claims no money, yield or carbon figure.
 
 ## Team
 

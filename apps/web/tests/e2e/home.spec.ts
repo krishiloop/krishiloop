@@ -114,13 +114,19 @@ test('home story: no serious accessibility problems mid-story, Bangla, dark, pho
   expect(await seriousA11y(page)).toEqual([]);
 });
 
-test('home: "Use it on your phone" (QR and copy link to /m) and the team strip, in both themes, at 360 px', async ({ page }) => {
+test('home: the Android app band (download, QR and copy link to /m, the worst-day story) and the team strip, in both themes, at 360 px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   for (const theme of ['light', 'dark']) {
     await page.goto(`/?theme=${theme}`);
     const band = page.getByTestId('phone-band');
     await band.scrollIntoViewIfNeeded();
-    await expect(band.getByRole('heading', { level: 2, name: 'Use it on your phone.' })).toBeVisible();
+    await expect(band.getByRole('heading', { level: 2, name: 'Built for the worst day in the field.' })).toBeVisible();
+    await expect(band.getByTestId('get-app-download')).toHaveAttribute('href', '/download/KrishiLoop.apk');
+    await expect(band.getByTestId('app-new').getByRole('listitem')).toHaveCount(6);
+    // choosing a moment of the day shows its own screen on the phone
+    await band.getByTestId('app-new-5').click();
+    await expect(band.getByTestId('app-new-5')).toHaveAttribute('aria-pressed', 'true');
+    await expect(band.locator('.ph-phone-frame img.is-on')).toHaveAttribute('src', '/art/app/android-5.webp');
     await expect(band.getByTestId('open-on-phone-url')).toHaveValue(/\/m$/);
     await expect(band.getByRole('link', { name: /Open the phone app/ })).toHaveAttribute('href', '/m');
     const strip = page.getByTestId('team-strip');

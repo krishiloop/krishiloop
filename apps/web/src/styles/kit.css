@@ -1257,3 +1257,21 @@ dialog.palette::backdrop {
     animation: none;
   }
 }
+
+/* ---- Lite mode (lib/motionPref.ts, html.lite): no background art, no glass blur, nothing that moves by itself.
+   For old phones, weak batteries and costly data. */
+html.lite :is(.botanic-bg, .botanic-art)::before,
+html.lite :is(.botanic-bg, .botanic-art)::after {
+  display: none !important;
+}
+html.lite * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.lite *,
+html.lite *::before,
+html.lite *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

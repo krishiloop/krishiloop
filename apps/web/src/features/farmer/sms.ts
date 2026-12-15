@@ -45,3 +45,6 @@ export function smsInfo(text: string): SmsInfo {
 export function buildSms(template: string, parts: { decision: string; rule: string; code: string; url: string }): string {
   return template.replace(/\{(decision|rule|code|url)\}/g, (_, k: keyof typeof parts) => parts[k]).replace(/\s+/g, ' ').trim();
 }
+
+/** A link that opens the phone's own SMS app with the text ready (the farmer picks who gets it; the SIM sends it). */
+export const smsHref = (text: string) => `sms:?body=${encodeURIComponent(text)}`;

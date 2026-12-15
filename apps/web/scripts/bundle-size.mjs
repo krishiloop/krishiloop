@@ -95,7 +95,18 @@ console.log(`startup (entry + its static imports): ${kb(sum(base))}  [${[...base
 //   20 Nov 2026 (late, owner: no 'Saved answers' chip in the top bar; the bar fits in every language): the startup chunk
 //   shrank 101.9 -> 96.4 KB because the chip's API-state code left it; the pages that use that code now load it themselves,
 //   +0.4 to +0.9 KB each, so Map, Try, Farmer, Mobile, Officer, Verify, Trust and Proof get +1 KB.
-const PAGES = { HomePage: 190, MapPage: 122, TryPage: 142, ReceiptPage: 133, FarmerApp: 163, MobileApp: 163, OfficerPage: 145, VerifyPage: 141, TrustPage: 129, ProofPage: 131, AboutPage: 112 };
+//   14 Dec 2026 (the Android app and its five new features): MobileApp 163 -> 168 (measured 167.4): "My season so far",
+//   the leaf diary's list, the old-advice note, the lite-mode switch, "Download for Android" / "Give the app to another
+//   farmer" and their 36 English strings. The startup chunk grew 96.5 -> 96.7 KB (lite mode and the Android bridge must be
+//   known before the first paint), so FarmerApp 163 -> 164, OfficerPage 145 -> 146 and ProofPage 131 -> 132 (each
+//   measured 0.1-0.2 KB over). The spot estimate the diary shows is computed by the lazy leaf screen, not here.
+//   TryPage 142 -> 143 (measured 142.0, a few bytes over): the API client now answers at once when the phone is offline
+//   (it waited 7.4 s in the Android app), and the leaf screen gives a haptic tick when a photo is read.
+//   15 Dec 2026 (the worst-day features and the field drawing): MobileApp 168 -> 172 (measured 171.9). On the first
+//   screen: the drawing of the field (FieldScene), "Send by SMS", "I did this", the "Checked on this phone" seal, sun
+//   mode, and their words in two languages. Already split out and loaded on use: the field walk (with the leaf model)
+//   and the signature check (lib/vc/verify). In the Android app the bundle is read from the APK, not the network.
+const PAGES = { HomePage: 190, MapPage: 122, TryPage: 143, ReceiptPage: 133, FarmerApp: 164, MobileApp: 172, OfficerPage: 146, VerifyPage: 141, TrustPage: 129, ProofPage: 132, AboutPage: 112 };
 let over = 0;
 for (const [page, budget] of Object.entries(PAGES)) {
   const own = files.filter((f) => f.startsWith(`${page}-`));

@@ -1,0 +1,41 @@
+/* Sun mode (lib/sun.ts, html.sun): the phone app in a field at noon. Field-app guidance and our own reading agree on
+   what vanishes in direct sun: pale greys, soft tints, thin hairlines. So: black ink on white, every edge a solid
+   line, no shadows to rely on, and words one step larger. Only the phone app changes (the class is set while it is
+   open). The field drawing keeps its colours: it is a picture, never the only carrier of a fact. */
+html.sun {
+  font-size: 112.5%;
+}
+html.sun .m-app {
+  --color-paper: #ffffff;
+  --color-card: #ffffff;
+  --color-raised: #ffffff;
+  --color-sunk: #eeeeee;
+  --color-ink: #000000;
+  --color-ink-2: #101010;
+  --color-ink-3: #262626;
+  --color-rule: #000000;
+  --color-rule-2: #000000;
+  --color-accent: #0b2a1a;
+  --color-accent-ink: #ffffff;
+  --color-accent-text: #0b2a1a;
+  --color-eyebrow: #000000;
+  --color-go: #0f4a1f;
+  --color-wait: #5a2f06;
+  --color-stop: #8a1c06;
+  --color-go-wash: #ffffff;
+  --color-wait-wash: #ffffff;
+  --color-stop-wash: #ffffff;
+  --m-hair: #000000;
+  --m-edge: 0 0 0 1.5px #000000;
+  --m-shadow: 0 0 0 0 transparent;
+  --m-shadow-hero: 0 0 0 0 transparent;
+  background: #ffffff;
+  color: #000000;
+  font-weight: 500;
+}
+html.sun .m-app :is(.text-ink-2, .text-ink-3) {
+  color: #101010;
+}
+html.sun .m-app .botanic-art {
+  display: none;
+}

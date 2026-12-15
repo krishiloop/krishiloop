@@ -10,7 +10,9 @@ import { apiStore, useApiState } from '../../../lib/api/client';
 import type { Action, Plan } from '../../../lib/api/types';
 import { FIELD_TO_MODEL_CROP, gate, niceClass, topClasses, type GateResult } from '../../../lib/agritriage/gate';
 import { camOf, decodeImage, loadRuntime, occlusionMap, preprocess, readPhoto, type Reading, type Runtime } from '../../../lib/agritriage/runtime';
-import { attentionReceived, toRgb } from '../../../lib/agritriage/xai';
+import { attentionReceived, lesion, toRgb } from '../../../lib/agritriage/xai';
+import { logLeaf } from './diary';
+import { haptic } from '../../../lib/native';
 import { escalateTriage, submitTriage, triageHeatOnce, triagePlan, type ModelInfo, type TriageArea, type TriageCase } from '../../../lib/agritriage/api';
 import { prepareJpeg } from './downscale';
 import { XaiViews } from './XaiViews';
@@ -96,7 +98,10 @@ async function read(file: File) {
     const x = preprocess(bmp, runtime.cfg);
     bmp.close();
     const reading = await readPhoto(runtime, x, cropFor(store.get().mode));
-    store.set((s) => ({ ...s, phase: { k: 'done', preview: previewUrl!, rgb: toRgb(x, runtime!.cfg.input_size), reading, b64: prep.b64 } }));
+    const rgb = toRgb(x, runtime.cfg.input_size);
+    store.set((s) => ({ ...s, phase: { k: 'done', preview: previewUrl!, rgb, reading, b64: prep.b64 } }));
+    logLeaf(rgb, runtime.cfg.input_size, niceClass(runtime.cfg.classes[reading.result.order[0]!]!), reading.result.outcome, currentField()?.field_id ?? null, lesion(rgb, runtime.cfg.input_size).severityPct);
+    haptic(); // the phone has read the photo
     tick('photo');
   } catch (e) {
     store.set((s) => ({ ...s, phase: { k: 'error', kind: 'image', message: e instanceof Error ? e.message : String(e) } }));

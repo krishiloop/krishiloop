@@ -1,5 +1,6 @@
 import { createStore } from './store';
 import { queryParam, readStore, writeStore } from './storage';
+import { native } from './native';
 
 /** Cream (light, the deck's pages) is the default; Forest (dark) reads best in sunlight and is one tap away. Receipts stay paper in both. */
 export type Theme = 'dark' | 'light';
@@ -18,6 +19,7 @@ function apply(t: Theme) {
   if (typeof document === 'undefined') return;
   document.documentElement.dataset.theme = t;
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', t === 'dark' ? '#0e2419' : '#faf6ee'));
+  native?.setDark(t === 'dark'); // the Android app's status and gesture bars follow the page
 }
 apply(themeStore.get());
 themeStore.subscribe(() => apply(themeStore.get()));

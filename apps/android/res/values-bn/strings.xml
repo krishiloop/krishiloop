@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same words as the phone app's Bangla tabs (apps/web/src/lib/i18n/bn.mobile.ts). Machine-written; pending native-speaker review. -->
+<resources>
+    <string name="sc_leaf">পাতা দেখান</string>
+    <string name="sc_ask">প্রশ্ন</string>
+    <string name="sc_receipts">আমার রসিদ</string>
+</resources>

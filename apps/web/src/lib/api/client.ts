@@ -56,6 +56,9 @@ const detailText = (d: unknown): string => (typeof d === 'string' ? d : JSON.str
 
 /** One JSON call. Non-2xx answers become an HttpError (the API's `detail` is its message); a network failure throws a TypeError. */
 export async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 8000): Promise<T> {
+  // The phone says it has no network: answer at once. Measured in the Android app in airplane mode: without this, the
+  // first screen waited 7.4 s for the two start-up calls to time out before it showed the saved data.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new TypeError('offline');
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {

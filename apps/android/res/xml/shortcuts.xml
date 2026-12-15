@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: straight to the camera, the question box or the receipts (MainActivity reads the tab). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="leaf"
+        android:shortcutShortLabel="@string/sc_leaf">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="krishiloop://tab/leaf"
+            android:targetClass="app.krishiloop.MainActivity"
+            android:targetPackage="app.krishiloop" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="ask"
+        android:shortcutShortLabel="@string/sc_ask">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="krishiloop://tab/ask"
+            android:targetClass="app.krishiloop.MainActivity"
+            android:targetPackage="app.krishiloop" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="receipts"
+        android:shortcutShortLabel="@string/sc_receipts">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="krishiloop://tab/receipts"
+            android:targetClass="app.krishiloop.MainActivity"
+            android:targetPackage="app.krishiloop" />
+    </shortcut>
+</shortcuts>

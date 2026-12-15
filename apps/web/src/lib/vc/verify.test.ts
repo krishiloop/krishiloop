@@ -286,7 +286,7 @@ describe('a browser without Ed25519', () => {
     expect(await fresh.verifyInBrowser(first, did)).toEqual({ ok: false, reason: 'unsupported' });
   });
 
-  it('says "unsupported" when importKey refuses Ed25519', async () => {
+  it('when the engine has no Ed25519, the plain-code check gives the same answers', async () => {
     const real = crypto.subtle;
     const subtle = {
       digest: real.digest.bind(real),
@@ -296,6 +296,12 @@ describe('a browser without Ed25519', () => {
     vi.stubGlobal('crypto', { subtle });
     vi.resetModules();
     const fresh = await import('./verify');
-    expect(await fresh.verifyInBrowser(first, did)).toEqual({ ok: false, reason: 'unsupported' });
+    expect(await fresh.ed25519Supported()).toBe(false);
+    // every recorded receipt is authentic ...
+    for (const c of recorded) expect(await fresh.verifyInBrowser(c, did)).toMatchObject({ ok: true });
+    // ... and one changed word breaks it
+    const forged = loose(first);
+    forged.credentialSubject = { ...forged.credentialSubject, tampered: true };
+    expect(await fresh.verifyInBrowser(asCred(forged), did)).toEqual({ ok: false, reason: 'signature-mismatch' });
   });
 });

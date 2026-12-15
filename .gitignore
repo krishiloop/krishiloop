@@ -71,3 +71,7 @@ apps/web/.vercel/
 data_warehouse/
 .venv-prefect/
 .venv-agents/
+
+# --- android: build output, and the APK the website serves (built by apps/android/build.sh, never committed) ---
+apps/android/build/
+apps/web/public/download/*.apk

@@ -17,7 +17,8 @@
  * (those come from the server's Bitstring Status List) and never that the advice is right.
  *
  * No dependencies: JCS, base58btc and multikey decoding are in this folder; SHA-256 and Ed25519 are WebCrypto.
- * A browser without WebCrypto Ed25519 (or a page not served from a secure context) gets `reason: 'unsupported'`.
+ * A browser without WebCrypto Ed25519 runs the same check in plain code (ed25519.ts). Only a page with no WebCrypto at all
+ * (not served from a secure context) gets `reason: 'unsupported'`.
  */
 import type { Credential, DidDocument } from '../api/types';
 import { canonicalBytes, canonicalize } from './jcs';
@@ -27,7 +28,7 @@ export type LocalCheck = { ok: true; suite: 'eddsa-jcs-2022'; keyId: string } | 
 
 /** Every `reason` a failed check can give (the type stays `string` in `LocalCheck` so callers can show it as is). */
 export const LOCAL_CHECK_REASONS = [
-  /** this browser cannot run SHA-256 + Ed25519 here (no WebCrypto Ed25519, or not a secure context): the server check still applies */
+  /** this browser cannot run SHA-256 here (no WebCrypto: not a secure context): the server check still applies */
   'unsupported',
   /** no DID document was given */
   'no-did-document',
@@ -150,7 +151,7 @@ type KeyResolver = (verificationMethod: string, credential: Record<string, unkno
  * `verifyInBrowser` is this without the steps. It never throws and never changes its inputs.
  */
 export async function checkProof(credential: unknown, did: unknown, opts: CheckOptions = {}): Promise<LocalCheck> {
-  if (!subtleCrypto() || !(await ed25519Supported())) return fail('unsupported');
+  if (!subtleCrypto()) return fail('unsupported');
   if (!isRecord(did)) return fail('no-did-document');
   return run(credential, (vm, c) => lookUpKey(did as unknown as DidDocument, vm, c.issuer), opts);
 }
@@ -160,7 +161,7 @@ export async function checkProof(credential: unknown, did: unknown, opts: CheckO
  * For test vectors (W3C vc-di-eddsa B.3 uses a did:key and a non-DID issuer). The app uses `verifyInBrowser`.
  */
 export async function verifyWithKey(credential: unknown, publicKeyMultibase: string, opts: CheckOptions = {}): Promise<LocalCheck> {
-  if (!subtleCrypto() || !(await ed25519Supported())) return fail('unsupported');
+  if (!subtleCrypto()) return fail('unsupported');
   return run(
     credential,
     (vm) => {
@@ -249,18 +250,23 @@ async function run(credential: unknown, resolveKey: KeyResolver, opts: CheckOpti
   hashData.set(proofHash, 0);
   hashData.set(documentHash, 32);
 
-  // 5. Ed25519
-  let publicKey: CryptoKey;
-  try {
-    publicKey = await subtle.importKey('raw', key.publicKey, { name: 'Ed25519' }, false, ['verify']);
-  } catch {
-    return fail('bad-key');
-  }
+  // 5. Ed25519: the engine's own when it has one, else the same maths in plain code (ed25519.ts; Chrome and Android
+  //    System WebView had no Ed25519 before version 137, and a farmer's phone may still run one of those)
   let valid = false;
-  try {
-    valid = await subtle.verify({ name: 'Ed25519' }, publicKey, signature, hashData);
-  } catch {
-    valid = false;
+  if (await ed25519Supported()) {
+    let publicKey: CryptoKey;
+    try {
+      publicKey = await subtle.importKey('raw', key.publicKey, { name: 'Ed25519' }, false, ['verify']);
+    } catch {
+      return fail('bad-key');
+    }
+    try {
+      valid = await subtle.verify({ name: 'Ed25519' }, publicKey, signature, hashData);
+    } catch {
+      valid = false;
+    }
+  } else {
+    valid = await (await import('./ed25519')).verifyEd25519(key.publicKey, signature, hashData);
   }
   opts.onStep?.({ step: 'signature', valid });
   return valid ? { ok: true, suite: SUITE, keyId: key.keyId } : fail('signature-mismatch');

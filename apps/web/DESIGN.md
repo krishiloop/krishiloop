@@ -243,6 +243,34 @@ Any section can add the botanic background (`.botanic-bg botanic-bg--rice`, etc.
   `/officer`, and a "Website" link back in the app header.
 - 1024 px and up: the phone frame with the "behind the tap" rails.
 
+### The phone app (`/m`, and the Android app): paper and ink (14 Dec, redone 15 Dec)
+
+The owner called the first phone app "cheap, AI slop" (14 Dec), and the second pass still "AI slop" for its "gradient
+colours list" (15 Dec). We then looked at what makes an interface read as a template, and four things were all over the
+app: pastel gradient washes, glass blur, line icons on tinted rounded tiles, and small-caps labels. The skin in
+`features/mobile/mobile-premium.css` (scoped to `.m-app`) now has none of them.
+
+- **One sheet.** Cream paper, ink text, one forest action colour. Cards are paper with one hairline and one soft shadow
+  (`--m-edge`, `--m-shadow`). No gradient washes, no blur.
+- **Colour lives in one place per screen.** On Home it is the drawing of the field (`FieldScene.tsx`): flat paper-cut
+  shapes, drawn for this field (rice in water, other crops on ridges), as tall as the growth stage, with rain only when
+  the plan's forecast has rain. Elsewhere colour is only in marks that carry meaning: a stamp, a status dot, the action.
+- **No icon tiles.** A pictogram or icon sits on the paper itself. The decision's pictogram is a paper badge on the
+  drawing's lower edge.
+- **Labels are words:** sentence case in the reading face (`.m-app .eyebrow`, `.m-app .chip`). The deck's small caps
+  stay on the website.
+- **Lists are ledger pages:** a figure, its words, a hairline (the field book, the field walk's count, also this week).
+- **The app bar** is flat on the page: a quiet line (mark, week, language), then the crop as a large title on Home and
+  one short line on the other tabs.
+- **The dock** is a solid paper pill. One marker slides to the chosen tab (300 ms, drawer curve; none for a keyboard
+  choice); "Check a leaf" is the raised forest button.
+- **Sun mode** (`mobile-sun.css`, `lib/sun.ts`): black on white, solid edges, words one step larger. Pale greys and
+  tints vanish in direct sun; this mode has none.
+- **The website's Android band** tells one hard day in six lines of type on a ruled page (what goes wrong, what the app
+  does), each with its real screen. No icons, no tiles.
+
+Do not bring back gradient washes, glass, tinted icon tiles, small-caps labels, a tone per tab, or boxed rows in a card.
+
 ## Motion rules (Emil Kowalski's framework)
 - **Animate only transform and opacity;** clip-path and stroke-dashoffset only for small SVGs and the Comparer.
 - **Easing:** ease-out for entering, ease-in-out for moving, linear only for loops.

@@ -1,10 +1,11 @@
 import '../../lib/i18n/strings.homestory';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent as RPointerEvent } from 'react';
-import { Hand, Pause, Play } from 'lucide-react';
+import { Download, Hand, Pause, Play } from 'lucide-react';
 import { LANGS, setLang, useI18n } from '../../lib/i18n';
 import { fmtNum } from '../../lib/format';
 import { SplitWords } from '../../ui/kit/SplitWords';
 import { LiquidLink } from '../../ui/kit/LiquidButton';
+import { APK_URL, apkMb } from '../mobile/apk';
 import { useOnScreen } from '../../ui/kit/hooks';
 import { LeafFarmer, type Mood } from '../../ui/farmer/LeafFarmer';
 import { STEP_MS, STEPS, STORY } from './story/steps';
@@ -235,6 +236,10 @@ export function HomeHero() {
                 {t('ui.nav.receipt')}
               </LiquidLink>
             </div>
+            <a className="kg-apk hero-rise" href={APK_URL} download="KrishiLoop.apk" style={{ '--i': 6 } as CSSProperties} data-testid="hero-apk">
+              <Download size={16} aria-hidden />
+              {t('home.app.hero', { mb: apkMb(lang) })}
+            </a>
           </div>
 
           {/* the story: leaves on a canvas (aria-hidden), the line for this picture, the pause button and the dots */}

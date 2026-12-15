@@ -1,6 +1,6 @@
 import { createStore } from '../../lib/store';
 import { readJSON, writeJSON } from '../../lib/storage';
-import { verifyReceipt } from '../../lib/api/client';
+import { fetchDid, verifyReceipt } from '../../lib/api/client';
 import { held, type HeldReceipt, type StatusInfo } from '../farmer/receipts';
 
 /**
@@ -18,6 +18,8 @@ export interface LastCheck {
 }
 export interface SavedReceipt extends HeldReceipt {
   last?: LastCheck;
+  /** the farmer's own word on whether they did what the advice said (the field book); never guessed */
+  done?: 'yes' | 'no';
 }
 
 export const SAVED_KEY = 'kl.m.saved';
@@ -62,6 +64,38 @@ export function shownVerdict(x: SavedReceipt, now: StatusInfo | undefined): { s:
   return { s: 'unknown', fresh: false };
 }
 
+/* ------------------------------------------------------------------ old advice */
+/** Advice is for the week it was given. From this many days on, the phone says it is old, with or without internet. */
+export const STALE_DAYS = 7;
+export const ageDays = (at: number, now = Date.now()) => Math.max(0, Math.floor((now - at) / 86_400_000));
+
+/* ------------------------------------------------------------------ season record */
+export interface Season {
+  total: number;
+  /** receipts whose advice was "No spray needed" */
+  noSpray: number;
+  /** receipts whose advice was "Act now" */
+  act: number;
+  withdrawn: number;
+  /** receipts the farmer marked "I did this" (their own word) */
+  done: number;
+}
+/** Pure (tested): counted from the receipts on this phone. A withdrawn receipt counts as withdrawn and nothing else. */
+export function season(saved: SavedReceipt[], status: Record<string, StatusInfo>): Season {
+  const out: Season = { total: saved.length, noSpray: 0, act: 0, withdrawn: 0, done: 0 };
+  for (const x of saved) {
+    if (shownVerdict(x, status[x.id]).s === 'recalled') {
+      out.withdrawn++;
+      continue;
+    }
+    if (x.done === 'yes') out.done++;
+    const d = x.receipt.advice?.decision;
+    if (d === 'dont_spray') out.noSpray++;
+    else if (d === 'spray') out.act++;
+  }
+  return out;
+}
+
 export const savedStore = createStore<SavedReceipt[]>(readJSON<SavedReceipt[]>(SAVED_KEY) ?? []);
 export const useSaved = () => savedStore.use();
 
@@ -72,6 +106,69 @@ function sync() {
     savedStore.set(next);
     writeJSON(SAVED_KEY, next);
   }
+  void checkOnPhone();
+}
+
+/** The field book: the farmer's own word on one piece of advice. The same answer twice clears it. */
+export function markDone(id: string, done: 'yes' | 'no') {
+  const next = savedStore.get().map((x) => (x.id === id ? { ...x, done: x.done === done ? undefined : done } : x));
+  savedStore.set(next);
+  writeJSON(SAVED_KEY, next);
+}
+
+/* ------------------------------------------------------------------ the signature, checked on this phone */
+/**
+ * Every saved receipt's signature is checked ON THE PHONE (lib/vc/verify: JCS, SHA-256, Ed25519), with no server and no
+ * internet. It proves the receipt was signed by the issuer's key and not changed since. It cannot know about a
+ * withdrawal: only the live checker can, and the list keeps saying so. The result is worked out again each time the
+ * app opens, never read back from storage.
+ */
+export interface PhoneCheck {
+  ok: boolean;
+  at: number;
+}
+export const phoneChecks = createStore<Record<string, PhoneCheck>>({});
+export const usePhoneChecks = () => phoneChecks.use();
+
+const PROOFS_KEY = 'kl.m.proofs';
+interface Kept {
+  credential: unknown;
+  did: unknown;
+}
+/** The signed receipt and the issuer's key. A live one is kept on the phone the first time it is seen, so later checks need no internet. */
+async function proofFor(id: string): Promise<Kept | null> {
+  const kept = readJSON<Record<string, Kept>>(PROOFS_KEY) ?? {};
+  if (kept[id]) return kept[id];
+  const r = await verifyReceipt(id).catch(() => null);
+  if (!r || r.status === 'unreachable' || !r.credential) return null;
+  if (r.source === 'sample') return { credential: r.credential, did: (await import('../../data/recorded/did.json')).default };
+  const did = await fetchDid();
+  if (!did) return null;
+  const mine = new Set(savedStore.get().map((x) => x.id));
+  const next = Object.fromEntries(Object.entries(kept).filter(([k]) => mine.has(k)));
+  next[id] = { credential: r.credential, did };
+  writeJSON(PROOFS_KEY, next);
+  return next[id];
+}
+
+let proving: Promise<void> | null = null;
+/** Check the signature of every saved receipt that has no result yet. A phone that cannot run the maths says nothing. */
+export function checkOnPhone(): Promise<void> {
+  proving ??= (async () => {
+    const todo = savedStore.get().filter((x) => !phoneChecks.get()[x.id]);
+    if (!todo.length) return;
+    const { checkProof } = await import('../../lib/vc/verify');
+    for (const x of todo) {
+      const p = await proofFor(x.id);
+      if (!p) continue;
+      const r = await checkProof(p.credential, p.did).catch(() => null);
+      if (!r || (!r.ok && r.reason === 'unsupported')) continue;
+      phoneChecks.set((s) => ({ ...s, [x.id]: { ok: r.ok, at: Date.now() } }));
+    }
+  })().finally(() => {
+    proving = null;
+  });
+  return proving;
 }
 
 let started = false;

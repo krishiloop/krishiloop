@@ -9,10 +9,10 @@ import { cropName, countryName, stageName } from '../farmer/words';
 import { OfficerButton } from '../offices/OfficerButton';
 
 /**
- * The app bar, under the notch: the site's pastel mesh over the page colour (cream, or forest in the dark theme) with the
- * site's loop mark. The farm (crop, growth stage, country) marked "Sample farm",
- * this week's dates, where the answers come from (Recorded, when the server is not connected), and a one-tap
- * language switch (English · বাংলা), 48 px tall.
+ * The app bar, under the notch (redesigned 14 Dec: paper and ink, no coloured block). A quiet top line: the loop mark,
+ * this week's dates and the language switch. Under it the crop as a large title with its growth stage, then the
+ * country, "Sample farm" and where the answers come from (Saved, when the server is not connected), with the nearest
+ * Krishi officer one tap away. A hairline appears under the bar once the page has scrolled (MobileApp sets data-scrolled).
  */
 export function MHeader() {
   const { t, lang } = useI18n();
@@ -23,24 +23,13 @@ export function MHeader() {
   const recorded = st.planSource === 'sample' || api.forced || api.mode === 'sample';
 
   return (
-    <header className="m-head mesh" data-testid="m-head">
-      <div className="m-head-row">
+    <header className="m-head" data-testid="m-head">
+      <div className="m-head-top">
         <span className="m-logo" aria-hidden>
-          <LoopMark size={26} />
+          <LoopMark size={22} />
         </span>
-        <div className="min-w-0 flex-1" aria-live="polite">
-          {field ? (
-            <>
-              <p className="m-farm" data-testid="m-farm">
-                {cropName(field.crop, t)} <span className="text-ink-3">·</span> {stageName(field.stage, t)}
-              </p>
-              <p className="m-farm-sub truncate">
-                {countryName(field.country, lang)} · <span className="m-sample">{t('m.head.sample')}</span>
-              </p>
-            </>
-          ) : (
-            <p className="m-farm-sub">{t('m.head.loading')}</p>
-          )}
+        <div className="m-head-meta">
+          {plan && <span data-testid="m-week">{t('m.head.week', { from: fmtDate(plan.valid_from, lang), to: fmtDate(plan.valid_to, lang) })}</span>}
         </div>
         <div role="group" aria-label={t('ui.lang.label')} className="m-lang">
           {(['bn', 'en'] as const).map((l) => (
@@ -50,11 +39,26 @@ export function MHeader() {
           ))}
         </div>
       </div>
-      <div className="m-head-meta">
-        {plan && <span data-testid="m-week">{t('m.head.week', { from: fmtDate(plan.valid_from, lang), to: fmtDate(plan.valid_to, lang) })}</span>}
-        {recorded && <DataMark kind="recorded" date={RECORDED_AT} />}
+      <div className="m-head-main">
+        <div className="min-w-0 flex-1" aria-live="polite">
+          {field ? (
+            <>
+              <p className="m-farm" data-testid="m-farm">
+                {cropName(field.crop, t)} <span className="m-farm-dot">·</span> <span className="m-farm-stage">{stageName(field.stage, t)}</span>
+              </p>
+              <p className="m-farm-sub">
+                <span>
+                  {countryName(field.country, lang)} · <span className="m-sample">{t('m.head.sample')}</span>
+                </span>
+                {recorded && <DataMark kind="recorded" date={RECORDED_AT} />}
+              </p>
+            </>
+          ) : (
+            <p className="m-farm-sub">{t('m.head.loading')}</p>
+          )}
+        </div>
         {/* the nearest Krishi officer, one tap away on every screen (owner, 20 Nov) */}
-        <OfficerButton className="ml-auto" />
+        <OfficerButton />
       </div>
     </header>
   );
