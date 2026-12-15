@@ -28,14 +28,14 @@ test('home: the headline, the merged product, the receipt tiles, and no API call
     if (u.pathname.startsWith('/api/')) api.push(u.pathname);
   });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('plant doctor, farm helper and weather warning');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('plant doctor, a farm helper and weather warnings');
   // the product picture is now the magazine of the seven tools (it replaced the loop ring in the 19 Nov redesign)
-  await expect(page.getByRole('heading', { level: 2, name: /One app for the season/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: /One app for the whole season/ })).toBeVisible();
   // v5 plain words (builder Ho): the seven tools named as a farmer would say them
-  for (const name of ['Plant doctor', 'Weather warnings', 'Disease alerts nearby', 'Buy only what you need', 'Bangla voice, any phone', 'A real expert when unsure', 'A receipt anyone can check']) {
+  for (const name of ['Plant doctor', 'Weather warnings', 'Disease alerts from nearby farms', 'Buy only what you need', 'Answers read aloud in Bangla', 'A real expert when the app is not sure', 'A receipt that anyone can check']) {
     await expect(page.getByRole('heading', { level: 3, name, exact: true })).toBeVisible();
   }
-  const slider = page.getByRole('slider', { name: 'A real photo, and what the AI saw in it' });
+  const slider = page.getByRole('slider', { name: 'A real photo, and what the AI looked at' });
   await slider.focus();
   await page.keyboard.press('End');
   await expect(slider).toHaveAttribute('aria-valuenow', '100');
@@ -64,16 +64,16 @@ test('receipt: the sentence, a real receipt that prints, and no API calls', asyn
 test('receipt: one tap recalls the receipt’s rule, and undoing restores it', async ({ page }) => {
   await page.goto('/receipt');
   const hero = page.locator('section').first();
-  await hero.getByRole('radio', { name: 'Recall its rule' }).click();
+  await hero.getByRole('radio', { name: 'Take back its rule' }).click();
   await expect(hero.getByText('Recalled', { exact: true })).toBeVisible();
-  await expect(hero).toContainText('Every receipt built on it now says Recalled');
-  await hero.getByRole('radio', { name: 'Check it' }).click();
+  await expect(hero).toContainText('Every receipt that used it now says Recalled');
+  await hero.getByRole('radio', { name: 'Check the receipt' }).click();
   await expect(hero.getByText('Authentic', { exact: true })).toBeVisible();
 });
 
 test('receipt: the recall ripple counts exactly the receipts that cite the rule', async ({ page }) => {
   await page.goto('/receipt');
-  const section = page.locator('section', { has: page.getByRole('heading', { name: /Recall a rule/ }) });
+  const section = page.locator('section', { has: page.getByRole('heading', { name: /Take back one rule/ }) });
   await section.scrollIntoViewIfNeeded();
   const rule = section.getByRole('button', { name: /R-BDR-002 v1/ });
   const count = Number(((await rule.textContent()) ?? '').match(/×(\d+)/)?.[1]);
@@ -88,7 +88,7 @@ test('receipt: the recall ripple counts exactly the receipts that cite the rule'
 
 test('home: the linked feature tiles lead somewhere real', async ({ page }) => {
   await page.goto('/');
-  const tiles = page.locator('section', { has: page.getByRole('heading', { name: 'Everything here works today.' }) }).getByRole('link');
+  const tiles = page.locator('section', { has: page.getByRole('heading', { name: 'Everything on this page works today.' }) }).getByRole('link');
   await expect(tiles).toHaveCount(2);
   const hrefs = await tiles.evaluateAll((els) => els.map((e) => e.getAttribute('href') ?? ''));
   expect(hrefs[0]).toBe('/receipt');
@@ -114,10 +114,10 @@ test('header: every page is one click away, and the phone menu works', async ({ 
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main' }).first();
   for (const [name, path] of [
-    ['Farmer app', '/app'],
-    ['Krishi officer', '/krishi-officer'],
+    ['Try the app', '/app'],
+    ['Find an officer', '/krishi-officer'],
     ['Disease map', '/map'],
-    ['Try it yourself', '/try'],
+    ['Tools', '/try'],
     ['Check a receipt', '/verify'],
   ] as const) {
     await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', path);
@@ -142,7 +142,7 @@ test('header: every page is one click away, and the phone menu works', async ({ 
   await expect(sheet).toBeVisible();
   await sheet.getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/\/about$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Farm advice you can check');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Farm advice that you can check yourself');
 });
 
 test('about: promises, a timeline that never blurs done and planned, the team, and no serious accessibility problems', async ({ page }) => {

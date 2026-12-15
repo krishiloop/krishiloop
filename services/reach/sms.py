@@ -35,7 +35,7 @@ KIND_WORDS = {
     "en": {"input_decision": "Spray decision", "monitoring": "Check", "irrigation": "Water", "harvest": "Harvest",
            "nutrient": "Fertiliser", "officer_contact": "Officer", "practice": "Good practice", "other": "Advice"},
     "bn": {"input_decision": "স্প্রের সিদ্ধান্ত", "monitoring": "নজর রাখুন", "irrigation": "সেচ", "harvest": "ফসল তোলা",
-           "nutrient": "সার", "officer_contact": "অফিসার", "practice": "ভালো চর্চা", "other": "পরামর্শ"},
+           "nutrient": "সার", "officer_contact": "কর্মকর্তা", "practice": "ভালো চর্চা", "other": "পরামর্শ"},
 }
 # the recall notice (server only): recalled, do not follow advice R-... from <date>, check .../v/CODE
 RECALL_TEMPLATES = {

@@ -271,6 +271,25 @@ app: pastel gradient washes, glass blur, line icons on tinted rounded tiles, and
 
 Do not bring back gradient washes, glass, tinted icon tiles, small-caps labels, a tone per tab, or boxed rows in a card.
 
+## Words (15 Dec: the owner could not understand the site)
+
+The first copy was slogans made of fragments ("One loop, five steps.", "Recall a rule. Watch it spread.") and our own
+words with no explanation. The Bangla translated them word for word. The rules now:
+
+- Write a full sentence that says what the thing is and what the reader gets. No slogan fragments.
+- Use our own words only with their meaning next to them: a *receipt* shows where the advice came from; advice that
+  was wrong is *taken back* (the stamp still says Recalled); the app answers *alone* once officers have agreed with
+  it often enough (never "gate"); it is *the software* that picks a rule (never "planner" or "engine").
+- One word for one thing. English: Krishi officer, Officer desk, check (not verify), take back, sample, practice run
+  (not simulation). Bangla: কৃষি কর্মকর্তা, কর্মকর্তাদের পাতা, যাচাই, বাতিল, আসল, সই, সূত্র, নমুনা, মহড়া, কিউআর কোড, এসএমএস.
+- Bangla is written from the meaning, not from the English words, in the letters the Avro keyboard types.
+- The app is one thing with one name: "the Android app" to download, and "the same app in your browser" for anyone
+  without an Android phone. A button that says "app" leads to the download first.
+- Do not change by hand: numbers and their sources, rule text, `ui.decision.*`, `ui.kind.*` and `fa.sms.template`
+  (the server must say the same words; `services/reach/make_fixtures.py`), `fa.voice.recalledSay` and
+  `fa.voice.invalidSay` (recorded clips match their exact text).
+- A screen-reader name must contain the visible name (the wordmark is the Latin "KrishiLoop", also in Bangla).
+
 ## Motion rules (Emil Kowalski's framework)
 - **Animate only transform and opacity;** clip-path and stroke-dashoffset only for small SVGs and the Comparer.
 - **Easing:** ease-out for entering, ease-in-out for moving, linear only for loops.

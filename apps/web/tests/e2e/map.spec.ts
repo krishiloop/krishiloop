@@ -187,7 +187,7 @@ test('keyboard: arrows move between areas, Enter opens the panel with counts, ON
   // what to watch: Bangladesh rice rules with their source
   await expect(panel.getByTestId('map-watch')).toContainText('R-BDR-');
   await expect(panel.getByTestId('map-watch')).toContainText('Bangladesh Rice Research Institute');
-  await expect(panel.getByTestId('map-watch-none')).toContainText('no sourced rule yet');
+  await expect(panel.getByTestId('map-watch-none')).toContainText('no rule with a source yet');
   // close and reopen the same area: the forecast is cached, no second request
   await page.getByTestId('map-side').getByRole('button', { name: 'Close' }).click();
   await expect(panel).toBeHidden();
@@ -213,14 +213,14 @@ test('weather: no rain forecast means no rain effect; a failed forecast says so 
   await expect(page.getByTestId('map-weather').getByRole('alert')).toContainText('The forecast could not load.');
   // India: no farmer reports and no sourced rules, said plainly
   await expect(page.getByTestId('map-panel')).toContainText('KrishiLoop has no farmer reports from India yet.');
-  await expect(page.getByTestId('map-watch-none')).toContainText('We have no sourced rule for India yet.');
+  await expect(page.getByTestId('map-watch-none')).toContainText('We have no rule with a source for India yet.');
 });
 
 test('the simulated outbreak: its own toggle, labelled and stamped, never added to the recorded counts', async ({ page }) => {
   await mockWeather(page);
   await page.goto(MAP);
   await firstMap(page);
-  await expect(page.getByTestId('map-label-reports')).toContainText('Farmer reports need the live service');
+  await expect(page.getByTestId('map-label-reports')).toContainText('Farmer reports need the live server');
   const counts = async () => country(page, 'BD').locator('path[data-code]').evaluateAll((els) => els.map((e) => e.getAttribute('data-count')).join(','));
   const before = await counts();
   await expect(page.getByTestId('map-label-sim')).toHaveCount(0);
@@ -381,7 +381,7 @@ test('a new country: Spain draws its own outline, counts its own sightings, and 
   await expect(panel.getByTestId('map-nasa')).toBeVisible();
   await expect(panel.getByTestId('map-power-days').locator('li')).toHaveCount(14);
   await expect(panel.getByTestId('map-nasa-rain')).toHaveCount(0); // IMERG rainfall is Bangladesh only
-  await expect(panel.getByTestId('map-watch-none').first()).toContainText('no sourced rule for Spain');
+  await expect(panel.getByTestId('map-watch-none').first()).toContainText('no rule with a source for Spain');
   await expect(panel).toContainText('no farmer reports from Spain');
   // the rainfall layer says it is Bangladesh only
   await page.getByTestId('map-layer-rain').check();

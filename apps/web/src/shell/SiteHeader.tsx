@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, MapPin, Menu, Search, Smartphone } from 'lucide-react';
+import { ChevronDown, Download, MapPin, Menu, Search } from 'lucide-react';
 import { useI18n, type Key } from '../lib/i18n';
 import { cx } from '../lib/cx';
 import { Wordmark } from '../ui/kit/LoopMark';
@@ -164,15 +164,19 @@ export function SiteHeader({ className }: { className?: string }) {
       <Sheet open={menu} onClose={() => setMenu(false)} title={t('ui.nav.menu')}>
         {/* on a phone the two things a farmer needs first, as big buttons above the list */}
         <div className="mb-4 grid grid-cols-2 gap-2">
-          <Link to="/m" className="nav-quick tone-lotus" data-testid="menu-phone">
-            <Smartphone size={20} aria-hidden />
-            {t('ui.nav.phoneApp')}
-          </Link>
+          {/* the app button downloads the app; the browser version is the line under the two buttons (owner, 15 Dec) */}
+          <a href="/download/KrishiLoop.apk" download="KrishiLoop.apk" className="nav-quick tone-lotus" data-testid="menu-phone">
+            <Download size={20} aria-hidden />
+            {t('ui.nav.getAndroid')}
+          </a>
           <Link to="/krishi-officer" className="nav-quick tone-terracotta" data-testid="menu-officer">
             <MapPin size={20} aria-hidden />
             {t('ui.nav.krishiOfficer')}
           </Link>
         </div>
+        <Link to="/m" className="link mb-5 block text-[0.95rem]" data-testid="menu-browser">
+          {t('ui.phone.or')}
+        </Link>
         <nav aria-label={t('ui.nav.main')}>
           <ul className="m-0 list-none p-0">
             {NAV_ALL.map((n) => (

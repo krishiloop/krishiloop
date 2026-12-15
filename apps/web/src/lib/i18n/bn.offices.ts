@@ -7,7 +7,7 @@ import type offices from './en.offices';
 
 const d: Record<keyof typeof offices, string> = {
   'near.card.title': 'কাছের কৃষি কর্মকর্তা',
-  'near.card.sub': 'এটা নিয়ে নিশ্চিত নন? কাছের কৃষি কর্মকর্তা দেখে দিতে পারেন।',
+  'near.card.sub': 'এটি নিয়ে নিশ্চিত নন? কাছের একজন কৃষি কর্মকর্তা দেখে দিতে পারেন।',
   'near.card.ask': 'সবচেয়ে কাছের অফিস দেখতে আপনার অবস্থান দিন। এটি এই ফোনেই থাকে।',
   'near.card.denied': 'আপনার অবস্থান পাওয়া যায়নি। আপনার জেলা বেছে নিন:',
   'near.card.loading': 'সবচেয়ে কাছের অফিস খোঁজা হচ্ছে',

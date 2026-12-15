@@ -174,7 +174,7 @@ const proof = {
   'proof.new.agritriage.unseen': 'Photos of unseen diseases referred',
   'proof.new.agritriage.recal': 'BD rice coverage, recalibrated with 20% local photos',
   'proof.new.agritriage.field': 'Lab to field accuracy, with unlabelled field photos',
-  'proof.new.agritriage.caveat': 'Research weights (trained on PlantWild, non-commercial). The gate rows are this exact gate on the PlantWild test set; coverage is not guaranteed on other photos. The last three rows were measured on the earlier MobileNetV3-S student, not this one.',
+  'proof.new.agritriage.caveat': 'For research only (trained on PlantWild, non-commercial). The gate rows are this exact gate on the PlantWild test set; coverage is not guaranteed on other photos. The last three rows were measured on the earlier MobileNetV3-S student, not this one.',
   'proof.eval.v1.kicker': 'Our first photo model',
   'proof.eval.v1.what': 'Macro-F1 on datasets it never saw (leave one dataset out, mean of 4)',
   'proof.eval.v1.caveat': 'Near chance: the model reads the dataset, not the disease. It is not wired into the app; photos go to the officer.',

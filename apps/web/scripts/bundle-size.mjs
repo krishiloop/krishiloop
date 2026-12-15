@@ -106,7 +106,11 @@ console.log(`startup (entry + its static imports): ${kb(sum(base))}  [${[...base
 //   screen: the drawing of the field (FieldScene), "Send by SMS", "I did this", the "Checked on this phone" seal, sun
 //   mode, and their words in two languages. Already split out and loaded on use: the field walk (with the leaf model)
 //   and the signature check (lib/vc/verify). In the Android app the bundle is read from the APK, not the network.
-const PAGES = { HomePage: 190, MapPage: 122, TryPage: 143, ReceiptPage: 133, FarmerApp: 164, MobileApp: 172, OfficerPage: 146, VerifyPage: 141, TrustPage: 129, ProofPage: 132, AboutPage: 112 };
+//   15 Dec 2026, evening (plain words and the app button): the owner could not understand the text, so slogans
+//   became full sentences in every dictionary, and the top bar's button now carries the Android download. The shared
+//   first load grew by about 0.5 KB of words: MapPage 122 -> 123 (measured 122.2), MobileApp 172 -> 173 (measured
+//   172.6), FarmerApp 164 -> 165 (measured 164.0, no room left). Nothing else was added to a first load.
+const PAGES = { HomePage: 190, MapPage: 123, TryPage: 143, ReceiptPage: 133, FarmerApp: 165, MobileApp: 173, OfficerPage: 146, VerifyPage: 141, TrustPage: 129, ProofPage: 132, AboutPage: 112 };
 let over = 0;
 for (const [page, budget] of Object.entries(PAGES)) {
   const own = files.filter((f) => f.startsWith(`${page}-`));

@@ -55,10 +55,10 @@ test('the shield: four checks from the recorded forecast, unknown as unknown, te
   await expect(flood).toHaveAttribute('data-level', 'unknown');
   await expect(flood).toContainText(/no river forecast/i);
   await flood.getByRole('button').click();
-  await expect(flood).toContainText('Not knowing never means it is safe');
+  await expect(flood).toContainText('“Unknown” never means it is safe');
   // a clear check opens to its team-set threshold, said as such
   await page.getByTestId('kg-check-disease').getByRole('button').click();
-  await expect(page.getByTestId('kg-team-disease')).toContainText('Limit set by our team, not from a written source');
+  await expect(page.getByTestId('kg-team-disease')).toContainText('Our team set this limit. It is not from a written source');
   await expect(shield(page)).toContainText('Saved 2 Nov');
   await expect(page.getByTestId('kg-hear')).toBeVisible();
 });
@@ -67,7 +67,7 @@ test('the simulated stormy week: labelled SIMULATED, and the rain warning cites 
   await page.goto(APP);
   await firstShield(page);
   await page.getByTestId('kg-sim-toggle').click();
-  await expect(page.getByTestId('kg-shield-sim')).toContainText('Simulated stormy week');
+  await expect(page.getByTestId('kg-shield-sim')).toContainText('A made-up stormy week');
   await expect(page.getByTestId('kg-shield-title')).toHaveText('3 warnings this week');
   const rain = page.getByTestId('kg-check-heavy_rain');
   await expect(rain).toHaveAttribute('data-level', 'warn');
@@ -84,7 +84,7 @@ test('the simulated stormy week: labelled SIMULATED, and the rain warning cites 
 
 test('Bangla: the shield and its warnings in Bangla', async ({ page }) => {
   await page.goto(APP.replace('lang=en', 'lang=bn'));
-  await expect(page.getByTestId('kg-shield-title')).toHaveText('এই সপ্তাহে কোনো সতর্কতা নেই');
+  await expect(page.getByTestId('kg-shield-title')).toHaveText('এই সপ্তাহে কোনো সতর্কবার্তা নেই');
   await page.getByTestId('kg-sim-toggle').click();
   await expect(page.getByTestId('kg-rule-heavy_rain')).toContainText('ঝড়বৃষ্টির পর ইউরিয়া সার দেবেন না');
 });
@@ -96,7 +96,7 @@ test('near you: the simulated scenario for the field’s district, labelled, and
   await expect(near).toContainText('Real reports need our server');
   await expect(page.getByTestId('kg-near-sim')).toContainText('Simulated');
   await expect(page.getByTestId('kg-near-sim')).toContainText('9 farmers reported bacterial leaf blight');
-  await expect(near).toContainText('at least 3 farmers reported. Never one farmer.');
+  await expect(near).toContainText('at least 3 farmers have reported from it. We never show one farmer alone.');
 });
 
 /* ------------------------------------------------------------------ savings calculator */
@@ -104,7 +104,7 @@ test('the calculator: Taka saved live, units convert, the bigha size is editable
   await page.goto(APP);
   await page.evaluate(() => localStorage.removeItem('kl.calc.v1'));
   await page.getByTestId('kg-open-calc').click();
-  const drawer = page.getByRole('dialog', { name: 'What skipping an unneeded spray saves' });
+  const drawer = page.getByRole('dialog', { name: 'How much you save by skipping a spray you do not need' });
   await expect(drawer).toBeVisible();
   await expect(drawer).toContainText('Your numbers, not ours');
   await drawer.getByTestId('kg-calc-size').fill('2');
@@ -155,7 +155,7 @@ test('booking: validation, the confirmation with a masked phone, and the case in
   await expect(done).toContainText('Request kept on this phone'); // recorded mode: not sent, and it says so
   await expect(done).toContainText('+880••••••••78');
   await expect(done).not.toContainText('1712345678');
-  await expect(done).toContainText('This demo calls and visits no one.');
+  await expect(done).toContainText('This is a demo. Nobody is called and nobody visits.');
   const caseId = (await drawer.getByTestId('kg-visit-case').textContent())!.trim();
   await axe(page, 'booking confirmation');
   await done.getByRole('button', { name: 'Done' }).click();
@@ -175,8 +175,8 @@ test('radar: the map, the SIMULATION label, k-anonymous cells, hidden counts and
   const radar = page.getByTestId('kg-radar');
   await expect(radar).toBeVisible();
   // recorded mode starts on the simulated scenario, labelled on the map and above it
-  await expect(page.getByTestId('kg-radar-simnote')).toContainText('Simulated village scenario');
-  await expect(page.getByTestId('kg-radar-stamp')).toHaveText('SIMULATION');
+  await expect(page.getByTestId('kg-radar-simnote')).toContainText('A practice village');
+  await expect(page.getByTestId('kg-radar-stamp')).toHaveText('PRACTICE RUN');
   const map = page.getByTestId('kg-radar-map');
   await expect(map.locator('.kg-map-base path')).toHaveCount(64); // Bangladesh's districts
   await expect(map.getByRole('img')).toHaveAttribute('aria-label', /Map of Bangladesh: 5 places with reports/);
@@ -185,7 +185,7 @@ test('radar: the map, the SIMULATION label, k-anonymous cells, hidden counts and
   await expect(cells.first()).toContainText('Mymensingh: bacterial leaf blight');
   await expect(cells.first()).toContainText('9 farmers');
   for (const n of await cells.allTextContents()) expect(n).not.toMatch(/\b[12] farmers\b/); // never fewer than 3
-  await expect(page.getByTestId('kg-radar-hidden')).toContainText('5 reports in 2 places are hidden: fewer than 3 farmers each.');
+  await expect(page.getByTestId('kg-radar-hidden')).toContainText('5 reports in 2 places are hidden, because fewer than 3 farmers reported from each.');
   await axe(page, 'radar, simulated');
   // warn neighbours: the fixed notice, and in recorded mode nothing is sent
   await cells.first().getByTestId('kg-warn').click();
@@ -193,7 +193,7 @@ test('radar: the map, the SIMULATION label, k-anonymous cells, hidden counts and
   await expect(box).toContainText('SIMULATED (demo, not real reports).');
   await expect(box).toContainText('ask your officer before you spray');
   await box.getByTestId('kg-warn-send').click();
-  await expect(page.getByTestId('kg-warn-result')).toContainText('Sample mode: no live service, so nothing was sent.');
+  await expect(page.getByTestId('kg-warn-result')).toContainText('Sample mode: the live server is not connected, so nothing was sent.');
   // Kenya's counties
   await page.getByRole('radio', { name: 'Kenya' }).click();
   await expect(map.locator('.kg-map-base path')).toHaveCount(47);
@@ -201,7 +201,7 @@ test('radar: the map, the SIMULATION label, k-anonymous cells, hidden counts and
   await expect(map).toContainText('Public Domain');
   // the real layer needs the live service, and says so
   await page.getByRole('radio', { name: 'Real reports' }).click();
-  await expect(page.getByTestId('kg-radar-realoff')).toContainText('needs the live service');
+  await expect(page.getByTestId('kg-radar-realoff')).toContainText('need the live server');
   await expect(page.getByTestId('kg-radar-stamp')).toHaveCount(0);
   await expect(cells).toHaveCount(0);
 });

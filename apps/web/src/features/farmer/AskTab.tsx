@@ -6,6 +6,7 @@ import { readStore, writeStore } from '../../lib/storage';
 import { cx } from '../../lib/cx';
 import { motionReduced } from '../../lib/motionPref';
 import { listen, sttSupported, type Listener, type SttError } from '../../lib/speech';
+import { inApp } from '../../lib/native';
 import { askQuestion, recordedQuestions, type AskOutcome, type AskResponse } from '../../lib/api/ask';
 import { apiStore, HttpError } from '../../lib/api/client';
 import type { OwnMic } from '../../lib/speechSovereign';
@@ -224,7 +225,7 @@ export function AskTab({ onOpenReceipt }: { onOpenReceipt: (r: ReceiptRef) => vo
               <p id="fa-consent-title" className="font-semibold">
                 {t('fa.ask.consentTitle')}
               </p>
-              <p className="mt-1 text-sm text-ink-2">{own ? t('fa.ask.consentOwnBody') : t('fa.ask.consentBody')}</p>
+              <p className="mt-1 text-sm text-ink-2">{own ? t('fa.ask.consentOwnBody') : inApp ? t('fa.ask.consentAppBody') : t('fa.ask.consentBody')}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" className="btn btn-primary fa-hit" onClick={allow} data-testid="fa-voice-allow">
                   {t('fa.ask.consentYes')}
@@ -247,11 +248,11 @@ export function AskTab({ onOpenReceipt }: { onOpenReceipt: (r: ReceiptRef) => vo
               : transcribing
                 ? t('fa.ask.transcribing')
                 : voiceErr
-                  ? t(`fa.ask.err.${voiceErr === 'not-allowed' ? 'blocked' : voiceErr === 'no-speech' ? 'silent' : voiceErr === 'server' ? 'server' : 'other'}`)
+                  ? t(`fa.ask.err.${voiceErr === 'not-allowed' ? (inApp ? 'blockedApp' : 'blocked') : voiceErr === 'no-speech' ? 'silent' : voiceErr === 'server' ? 'server' : voiceErr === 'network' ? 'network' : 'other'}`)
                   : t('fa.ask.micHint', { lang: lang === 'bn' ? 'বাংলা' : lang === 'en' ? 'English' : lang.toUpperCase() })}
           </p>
           <p className="fa-voice-ours max-w-[34ch] justify-center text-center" data-testid="fa-stt-via">
-            {own ? t('fa.ask.viaOwn') : t('fa.ask.viaBrowser')}
+            {own ? t('fa.ask.viaOwn') : inApp ? t('fa.ask.viaApp') : t('fa.ask.viaBrowser')}
           </p>
         </div>
       ) : (

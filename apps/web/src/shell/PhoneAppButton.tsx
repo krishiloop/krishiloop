@@ -9,9 +9,10 @@ const OpenOnPhone = lazy(() => import('../features/mobile/OpenOnPhone').then((m)
 const GetApp = lazy(() => import('../features/mobile/GetApp').then((m) => ({ default: m.GetApp })));
 
 /**
- * "Phone app" in the site's top bar (owner, 20 Nov: "the mobile app QR code and link need to be easy to find, maybe in
- * the nav bar"). A small panel opens under it: the QR code to /m, the link written out, Copy link, and Open. A disclosure
- * like "More": Escape, a click outside or a route change closes it.
+ * "Get the app" in the site's top bar. The panel says it in the order a visitor needs (owner, 15 Dec: "it's not even
+ * understandable that there is a separate mobile APK ... they click on the app button and it goes to a web app"):
+ * first the Android app to download, then, for anyone without an Android phone, the same app in the browser (QR code,
+ * link, Open). A disclosure like "More": Escape, a click outside or a route change closes it.
  */
 export function PhoneAppButton({ className }: { className?: string }) {
   const { t } = useI18n();
@@ -47,9 +48,12 @@ export function PhoneAppButton({ className }: { className?: string }) {
       </button>
       {open && (
         <div id="nav-phone-panel" className="nav-phone-panel glass" role="group" aria-label={t('ui.nav.phoneApp')} data-testid="nav-phone-panel">
+          <p className="nav-phone-title">{t('ui.phone.title')}</p>
+          <p className="nav-phone-sub">{t('ui.phone.sub')}</p>
           <Suspense fallback={<span className="skeleton block h-[220px] w-full rounded-[14px]" aria-hidden />}>
-            <OpenOnPhone compact />
             <GetApp compact />
+            <p className="nav-phone-or">{t('ui.phone.or')}</p>
+            <OpenOnPhone compact />
           </Suspense>
           <Link to="/m" className="nav-phone-open press" data-testid="nav-phone-open">
             {t('ui.phone.open')} <ArrowRight size={16} aria-hidden />

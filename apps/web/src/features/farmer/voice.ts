@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { pickVoice, speak, stopSpeaking, ttsSupported, voicesReady } from '../../lib/speech';
+import { hasVoiceFor, speak, stopSpeaking, ttsSupported, voicesReady } from '../../lib/speech';
 import type { ReadOutcome, ReadRequest, ReceiptStatus } from '../../lib/speechClips';
 import { isFallback, type Key, type Lang } from '../../lib/i18n';
 import { verifyReceipt } from '../../lib/api/client';
@@ -19,7 +19,7 @@ async function speakBrowser(text: string, lang: string, onEnd: () => void): Prom
   if (!ttsSupported()) return 'unsupported';
   await voicesReady();
   const tag = TTS_TAG[lang] ?? lang;
-  if (!pickVoice(tag)) return 'no-voice';
+  if (!hasVoiceFor(tag)) return 'no-voice';
   speak(text, tag, onEnd);
   return 'playing';
 }

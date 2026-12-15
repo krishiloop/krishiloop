@@ -46,7 +46,7 @@ test.describe('recorded mode (deterministic)', () => {
     await expect(decision(page)).toContainText('No spray needed');
     await expect(page.getByTestId('farmer-app')).toContainText('Saved 2 Nov');
     // why this? the rule, its quote and the numbers people set
-    await page.getByRole('button', { name: 'Why this?' }).click();
+    await page.getByRole('button', { name: 'Why this advice?' }).click();
     const why = page.getByTestId('fa-why');
     await expect(why).toContainText('R-BDR-002 v1');
     await expect(why).toContainText('not from the source');
@@ -99,7 +99,7 @@ test.describe('recorded mode (deterministic)', () => {
 
     // SMS preview: the exact text, a live counter, labelled planned
     await sheet.getByTestId('fa-rc-sms').click();
-    await expect(sheet.getByTestId('fa-sms')).toContainText('Preview only. This SMS is not sent.');
+    await expect(sheet.getByTestId('fa-sms')).toContainText('This is a preview. The SMS is not sent.');
     // the recorded receipt's own short code (issued by the server when it was recorded) and its /v/ link
     await expect(sheet.getByTestId('fa-sms-text')).toContainText(/Check receipt [0-9A-Z]{4}-[0-9A-Z]{4}: \S+\/v\/[0-9A-Z]{4}-[0-9A-Z]{4}/);
     await expect(sheet.getByTestId('fa-sms-text')).toContainText('KrishiLoop: No spray needed. Rule R-BDR-002 v1. Check receipt');
@@ -194,7 +194,7 @@ test.describe('recorded mode (deterministic)', () => {
     await page.getByRole('tab', { name: /Today/ }).click();
     const abs = page.getByTestId('fa-abstained');
     await expect(abs).toContainText('We’re not sure this week.');
-    await expect(abs.getByTestId('fa-abs-reason')).toContainText('withdrawn to be checked again');
+    await expect(abs.getByTestId('fa-abs-reason')).toContainText('taken back so it can be checked again');
     await expect(abs.getByTestId('fa-abs-case')).toHaveText(/^inbox-/);
     await expect(page.getByTestId('fa-after-recall')).toBeVisible();
     await expect(page.getByTestId('fa-try-recall')).toHaveAttribute('data-done', 'true');
@@ -222,7 +222,7 @@ test.describe('recorded mode (deterministic)', () => {
       await expect(page.getByRole('tab', { name: 'রসিদ' })).toHaveAttribute('aria-selected', 'true');
       await page.getByTestId('fa-guide').click();
       const guide = page.getByRole('dialog', { name: 'কীভাবে ব্যবহার করবেন' });
-      await expect(guide).toContainText('যা চেষ্টা করবেন');
+      await expect(guide).toContainText('যা যা চালিয়ে দেখবেন');
       await expect(guide.getByTestId('fa-inspector')).toBeVisible();
       await noOverflow(page);
     });
@@ -248,7 +248,7 @@ test.describe('accessibility (axe)', () => {
     test(`every state, ${theme} theme`, async ({ page }) => {
       await page.goto(`${REC}&theme=${theme}`);
       await expect(decision(page)).toBeVisible();
-      await page.getByRole('button', { name: 'Why this?' }).click();
+      await page.getByRole('button', { name: 'Why this advice?' }).click();
       await axe(page, 'Today');
       await openReceipt(page);
       await page.waitForTimeout(1300);
@@ -339,7 +339,7 @@ test.describe('live API smoke', () => {
     await page.getByRole('tab', { name: 'Today' }).click();
     await page.evaluate("import('/src/lib/api/client.ts').then((m) => m.recallRule('R-BDR-001', 1, { reason: 'e2e: farmer app recall path' }))");
     await expect(page.getByTestId('fa-abstained')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('fa-abs-reason')).toContainText('withdrawn to be checked again');
+    await expect(page.getByTestId('fa-abs-reason')).toContainText('taken back so it can be checked again');
     await page.getByRole('tab', { name: /Receipts/ }).click();
     await expect(page.locator('[data-testid="fa-receipt-row"][data-status="recalled"]').first()).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('fa-try-recall')).toHaveAttribute('data-done', 'true');

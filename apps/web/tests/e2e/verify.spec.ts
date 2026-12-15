@@ -78,7 +78,7 @@ test.describe('entry', () => {
     if (hasDetector) await expect(page.getByTestId('vf-scan')).toBeVisible();
     else {
       await expect(page.getByTestId('vf-scan')).toHaveCount(0);
-      await expect(page.getByTestId('vf-noscan')).toContainText('cannot read QR codes');
+      await expect(page.getByTestId('vf-noscan')).toContainText('cannot scan QR codes');
     }
   });
 
@@ -98,7 +98,7 @@ test.describe('recorded receipt', () => {
     await expect(verdict).toHaveAttribute('data-status', 'authentic');
     await expect(verdict.locator('.stamp')).toContainText('Authentic');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('This advice is real and unchanged.');
-    await expect(verdict).toContainText('Real does not mean it fits every field');
+    await expect(verdict).toContainText('“Real” does not mean the advice fits every field');
     await expect(verdict).toContainText('Saved 2 Nov');
     await expect(page.getByTestId('note-sandbox')).toContainText('practice copy');
     // the document: sources with quotes, readings, numbers people set, confidence, signature, timeline
@@ -106,7 +106,7 @@ test.describe('recorded receipt', () => {
     await expect(page.getByTestId('doc-params')).toContainText('not from the source');
     await expect(page.getByTestId('doc-signature')).toContainText('eddsa-jcs-2022');
     await expect(page.getByTestId('doc-signature')).toContainText('did:web:');
-    await expect(page.getByTestId('doc-timeline')).toContainText('Issued and signed');
+    await expect(page.getByTestId('doc-timeline')).toContainText('Made and signed');
     await expect(page.getByTestId('doc-timeline')).toContainText('Valid for the week');
     const more = page.getByTestId('doc-confidence').getByRole('button', { name: 'Show more' });
     await more.click();
@@ -126,7 +126,7 @@ test.describe('recorded receipt', () => {
     await page.getByRole('button', { name: 'Copy link' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(new RegExp(`/verify/${HERO}$`));
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download signed JSON' }).click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download the signed file (JSON)' }).click()]);
     expect(dl.suggestedFilename()).toBe('krishiloop-84942e4a.json');
     const saved = JSON.parse(readFileSync((await dl.path())!, 'utf8')) as { id: string; proof: { cryptosuite: string } };
     expect(saved.id).toBe(`urn:uuid:${HERO}`);
@@ -175,7 +175,7 @@ test.describe('other verdicts', () => {
     await expect(verdict.locator('.stamp')).toContainText('Recalled');
     await expect(page.getByTestId('verdict-line')).toHaveText(/^This advice was taken back( on .+)?\. Do not follow it\.$/);
     await expect(page.getByTestId('withdrawn-rules')).toContainText('R-BDR-002 v1');
-    await expect(verdict).toContainText('Ask your officer');
+    await expect(verdict).toContainText('Ask your Krishi officer');
     await expect(page.getByTestId('doc-timeline')).toContainText('Recalled: R-BDR-002 v1');
     await axeOk(page);
   });
@@ -202,7 +202,7 @@ test.describe('other verdicts', () => {
     await page.route((u) => u.pathname.startsWith('/api/verify/'), (route) => route.fulfill({ status: 502, body: 'Bad gateway' }));
     await page.goto(`/verify/${ID}`);
     await expect(page.getByTestId('verdict')).toHaveAttribute('data-status', 'unreachable');
-    await expect(page.getByTestId('verdict-line')).toHaveText('We could not reach the checker.');
+    await expect(page.getByTestId('verdict-line')).toHaveText('We could not reach our checking server.');
     await expect(page.getByTestId('verdict')).toContainText('This says nothing about the receipt');
     await expect(page.getByTestId('verdict').locator('.stamp')).toHaveCount(0);
   });
@@ -230,8 +230,8 @@ test.describe('earned photo trust', () => {
     await expect(page.getByTestId('verdict')).toHaveAttribute('data-status', 'authentic');
     await expect(page.getByTestId('verdict-line')).toHaveText('Officers had checked the photo AI in rice@BD, and it passed.');
     await expect(page.getByTestId('area-ticket-area')).toHaveText('rice@BD');
-    await expect(page.getByTestId('area-details')).toContainText('30 right of 30');
-    await expect(page.getByTestId('area-d-bound')).toContainText('against a bar of 0.85');
+    await expect(page.getByTestId('area-details')).toContainText('30 of 30 were right');
+    await expect(page.getByTestId('area-d-bound')).toContainText('and the limit is 0.85');
     await expect(page.getByTestId('doc-signature')).toContainText('index 7');
     await axeOk(page);
   });
@@ -241,7 +241,7 @@ test.describe('earned photo trust', () => {
     await page.goto(`/verify/${AREA_CRED}`);
     await expect(page.getByTestId('verdict')).toHaveAttribute('data-status', 'recalled');
     await expect(page.getByTestId('verdict-line')).toHaveText('The photo AI in rice@BD was stopped.');
-    await expect(page.getByTestId('verdict')).toContainText('Photos in this area go to the officer again');
+    await expect(page.getByTestId('verdict')).toContainText('Photos from this area go to the officer again');
   });
 
   test('advice whose photo trust was withdrawn says so, not a rule recall', async ({ page }) => {

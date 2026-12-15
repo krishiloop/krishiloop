@@ -88,7 +88,7 @@ test('first run: language, a sample farm, what the app does; then remembered', a
   await page.getByTestId('m-ob-next').click();
 
   // a sample farm, said plainly
-  await expect(page.getByRole('heading', { name: 'Choose a farm to try' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose a sample farm' })).toBeVisible();
   await expect(welcome).toContainText('These are sample farms, not real farmers.');
   await expect(welcome.locator('.m-ob-farm')).toHaveCount(5);
   await page.getByTestId('m-ob-farm-bd-pests').click();
@@ -114,7 +114,7 @@ test('Home: one big answer with Why, Listen and the receipt, weather warnings an
   const decision = page.getByTestId('fa-decision');
   await expect(decision).toContainText('No spray needed');
   await expect(page.getByTestId('m-head')).toContainText('Saved 2 Nov');
-  await page.getByRole('button', { name: 'Why this?' }).click();
+  await page.getByRole('button', { name: 'Why this advice?' }).click();
   await expect(page.getByTestId('fa-why')).toContainText('R-BDR-002 v1');
   await expect(page.getByTestId('fa-hear')).toHaveText(/Listen/);
   await expect(page.getByTestId('kg-root')).toBeVisible(); // weather warnings
@@ -137,7 +137,7 @@ test('Check a leaf: the camera opens directly, and the model reads a leaf on the
   await tab(page, 'leaf').click();
   await expect(tab(page, 'leaf')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('m-leaf')).toContainText('One leaf, close up');
-  await expect(page.getByTestId('fa-ai-weights')).toContainText('Research weights (trained on PlantWild, non-commercial)');
+  await expect(page.getByTestId('fa-ai-weights')).toContainText('For research only (trained on PlantWild, non-commercial)');
   const cam = page.getByTestId('fa-ai-camera-input');
   await expect(cam).toHaveAttribute('capture', 'environment');
   await expect(cam).toHaveAttribute('accept', 'image/*');
@@ -151,7 +151,7 @@ test('Check a leaf: the camera opens directly, and the model reads a leaf on the
   expect(api, 'the photo never left the phone').toEqual([]);
   // the leaf diary keeps this check on the phone, and "My field book" counts it
   await expect(page.getByTestId('m-diary').getByRole('listitem')).toHaveCount(1);
-  await expect(page.getByTestId('m-diary')).toContainText('colour estimate, not the photo AI');
+  await expect(page.getByTestId('m-diary')).toContainText('estimate from colour, not from the photo AI');
   await expect(page.getByTestId('m-diary-trend')).toHaveCount(0); // one day of photos says nothing about the plant
   await tab(page, 'receipts').click();
   await expect(page.getByTestId('m-season-leaf')).toHaveText('1');
@@ -218,7 +218,7 @@ test('the worst-day features: the field drawing, the on-phone signature check, S
   }
   await page.getByTestId('m-walk-finish').click();
   await expect(page.getByTestId('m-walk-result')).toContainText('of 3 leaves');
-  await expect(page.getByTestId('m-walk-result')).toContainText('It is not a diagnosis of the field.');
+  await expect(page.getByTestId('m-walk-result')).toContainText('It is not a diagnosis of your field.');
   await expect(page.getByTestId('m-diary').getByRole('listitem')).toHaveCount(3); // every leaf of the walk is in the diary
   await axe(page, 'the field walk result');
   // sun mode: by hand, then by the light (a bright reading turns it on, room light turns it off again)
@@ -255,7 +255,7 @@ test('My receipts: stamps, then the QR for an officer, with the short code', asy
   await expect(rows.first().locator('.stamp')).toHaveText(/authentic/i);
   await expect(page.getByTestId('m-receipts')).toContainText('saved on this phone');
   await rows.first().getByTestId('m-rc-qr').click();
-  const qr = page.getByRole('dialog', { name: 'Show this to your officer' });
+  const qr = page.getByRole('dialog', { name: 'Show this to your Krishi officer' });
   await expect(qr.getByRole('img', { name: 'QR code to check this receipt' })).toBeVisible();
   await expect(qr.getByTestId('m-qr-code')).toHaveText(/^[0-9A-Z]{4}-[0-9A-Z]{4}$/);
   await expect(qr.getByTestId('m-qr-url')).toContainText('/v/');
@@ -270,7 +270,7 @@ test('Help: call my officer (the booking), the language switch, the sample farm'
   await page.goto(APP);
   await expect(page.getByTestId('fa-decision')).toBeVisible();
   await tab(page, 'help').click();
-  await expect(page.getByTestId('m-help')).toContainText('The leaf check uses research weights (trained on PlantWild, non-commercial).');
+  await expect(page.getByTestId('m-help')).toContainText('The leaf check uses an AI model made for research only (trained on PlantWild, non-commercial).');
   await page.getByTestId('m-call-officer').click();
   const drawer = page.getByRole('dialog', { name: 'Ask an officer to visit or call' });
   await expect(drawer.getByTestId('kg-visit-form')).toBeVisible();
@@ -303,7 +303,7 @@ test('offline: the saved receipts still show, and the list says the check is old
   await tab(page, 'home').click();
   await tab(page, 'receipts').click();
   await expect(page.getByTestId('m-receipt')).toHaveCount(n);
-  await expect(page.getByTestId('m-rc-old')).toContainText('You see the last check');
+  await expect(page.getByTestId('m-rc-old')).toContainText('you see the result of the last check');
   await expect(page.getByTestId('m-receipt').first().getByTestId('m-rc-when')).toBeVisible();
   await context.setOffline(false);
 
@@ -368,13 +368,13 @@ test('no sideways scroll at 360 px, in English and Bangla, on every tab', async 
 
 test.describe('on a laptop', () => {
   test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false, deviceScaleFactor: 1 });
-  test('Open on your phone: on /app, a QR to /m and Copy link', async ({ page, context }) => {
+  test('Use it in your phone’s browser: on /app, a QR to /m and Copy link', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/app?sample=1&lang=en');
   const card = page.getByTestId('open-on-phone');
   await expect(card).toBeVisible();
   await expect(card).toContainText('Scan with your phone’s camera');
-  await expect(card.getByRole('img', { name: 'QR code that opens the KrishiLoop phone app' })).toBeVisible();
+  await expect(card.getByRole('img', { name: 'QR code that opens KrishiLoop in a phone’s browser' })).toBeVisible();
   await expect(card.getByTestId('open-on-phone-url')).toHaveValue(/\/m$/);
   await card.getByTestId('open-on-phone-copy').click();
   await expect(page.getByRole('status').filter({ hasText: 'Link copied' })).toBeVisible();

@@ -23,6 +23,8 @@ The phone app (`apps/web`, the `/m` screens) packed into an APK that **runs with
 | The share sheet for a receipt link, a haptic tick, status bars that follow the theme | `Bridge` |
 | Sun mode by itself: the light sensor's reading goes to the page, at most once a second, only while the app is on screen | `light` listener, `apps/web/src/lib/sun.ts` |
 | "Send by SMS": the advice opens in the phone's own SMS app; the farmer picks who gets it | `shouldOverrideUrlLoading` (`sms:` links) |
+| Voice questions: the phone's own speech recogniser, with the microphone asked for on the first tap (a WebView has the Web Speech names but no service behind them, so the page's own microphone looked "blocked") | `listen`, `Bridge.listenStart`, `apps/web/src/lib/speech.ts` |
+| Reading an answer aloud when there is no recorded clip: the phone's own voice, only in a language it has | `voice`, `Bridge.speak` / `ttsHas` |
 | A plain message, in English and Bangla, when "Android System WebView" is older than 111 (instead of a blank page) | `webViewTooOld` |
 | Long-press the icon: Check a leaf, Ask, My receipts | `res/xml/shortcuts.xml` |
 
@@ -49,6 +51,11 @@ is signed with the same key.
 - **Android 7.0 or newer** to install.
 - **Android System WebView 111 or newer** to show the pages (their CSS). Phones update it from Play Store. An older one
   gets a message that says so.
+- **Voice questions** use the phone's speech service (on most phones, Google's). Whether Bangla works, and whether it
+  works with no internet, depends on that service and the language packs on the phone. The app says "Voice needs the
+  internet right now" when the service says so. Typing always works.
+- **Reading aloud** plays our recorded clips where we have them (inside the APK). For other text it uses the phone's
+  own voice, and only if the phone has one for that language.
 - "Checked on this phone" (the receipt's signature) works on every such WebView: version 137 and newer use the engine's
   own Ed25519, older ones use the same check in plain code (`apps/web/src/lib/vc/ed25519.ts`).
 
@@ -68,11 +75,13 @@ is signed with the same key.
 | "Send the app" | The share sheet showed "Sharing 1 file KrishiLoop.apk" with Quick Share |
 | WebView too old | A throwaway build that treats every WebView as too old showed the message in both languages |
 | Update install over the old build | Data kept |
+| Voice question (app 1.1) | Android asked "Allow KrishiLoop to record audio?"; after "While using the app" the page said "Listening", and with the emulator's silent microphone it ended with "We heard nothing. Tap and try again." In app 1.0 the same tap said "The microphone is blocked" and Android was never asked |
+| The phone's own voice (app 1.1) | From inside the page of a throwaway debug build: the voice engine was ready in 1.5 s, read an English sentence to the end (the page got the "ended" signal), and stopped on request. The emulator reported voices for en, bn, hi, sw and es |
 | Cold start to the first page | About 4 s with the laptop's graphics card (3.8 to 4.2 s over 5 runs; the first start after the phone boots took 12 s); about 12 s with software rendering |
 
 From 14 Dec, not repeated: the leaf check on a real rice-blast photo (rice blast, 96.7%), the photo-picker flow, the
 re-check toast when the network returns.
 
 **Not checked:** a real phone (its start-up time, haptics, a real light sensor, Quick Share to a second phone, an SMS
-really sent), Android 7 to 15, a field walk on real leaves, and the Play Store. The sun-mode thresholds (on at 8,000
+really sent, a real voice: nobody has spoken a question to the app yet, in Bangla or English), Android 7 to 15, a field walk on real leaves, and the Play Store. The sun-mode thresholds (on at 8,000
 lux, off at 1,500) come from published daylight figures and are not tuned on real phones.

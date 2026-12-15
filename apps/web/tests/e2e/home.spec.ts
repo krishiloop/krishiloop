@@ -38,7 +38,7 @@ test('home story: nine pictures that play by themselves, a pause button, dots th
   const hero = page.locator('section.kg-hero');
   // the headline, the promise and both actions are there from the start
   await expect(page.getByRole('heading', { level: 1 })).toContainText('KrishiLoop');
-  await expect(hero.getByRole('link', { name: /Try the farmer app/ })).toBeVisible();
+  await expect(hero.getByRole('link', { name: /Try it in your browser/ })).toBeVisible();
   // the leaf field loads after the page, in its own chunk, and paints leaves
   await expect(hero.locator('.kg-field[data-live]')).toHaveCount(1);
   expect(chunks.length, 'the leaf field is a separate chunk').toBeGreaterThan(0);
@@ -46,11 +46,11 @@ test('home story: nine pictures that play by themselves, a pause button, dots th
   // every line is in the page for screen readers, and the canvas is hidden from them
   const lines = hero.locator('figcaption ol li');
   await expect(lines).toHaveCount(9);
-  await expect(lines.nth(4)).toContainText('We show your nearest Krishi officer.');
-  await expect(lines.nth(6)).toContainText('Nearby farms report. The area is warned.');
+  await expect(lines.nth(4)).toContainText('The app shows your nearest Krishi office.');
+  await expect(lines.nth(6)).toContainText('Nearby farms report a disease, and the whole area is warned.');
   await expect(hero.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
   await expect(hero.locator('.kg-illus')).toBeVisible();
-  await expect(hero.locator('.kg-illus')).toContainText('Illustration: drawn leaves, not real data');
+  await expect(hero.locator('.kg-illus')).toContainText('Illustration: the leaves are drawn, not real data');
   // it plays by itself: the first picture, then the crop doctor a few seconds later, each with its own pastel
   await expect(lineNow(page)).toContainText('Your field');
   await expect(hero).toHaveAttribute('data-tone', 'butter');
@@ -60,7 +60,7 @@ test('home story: nine pictures that play by themselves, a pause button, dots th
   const dot = hero.getByRole('button', { name: 'Go to step 6: Weather warning' });
   await dot.click();
   await expect(dot).toHaveAttribute('aria-current', 'step');
-  await expect(lineNow(page)).toContainText('Rain coming?');
+  await expect(lineNow(page)).toContainText('Is rain coming?');
   await expect(hero).toHaveAttribute('data-paused', '');
   await page.waitForTimeout(5600);
   await expect(dot).toHaveAttribute('aria-current', 'step');
@@ -96,8 +96,8 @@ test('home story: reduced motion starts paused and draws each picture once, stil
   await page.waitForTimeout(700);
   expect(await painted(page), 'nothing moves under reduced motion').toBe(a);
   await expect(hero.locator('.kg-hint')).toHaveCount(0);
-  await hero.getByRole('button', { name: 'Go to step 9: The loop' }).click();
-  await expect(lineNow(page)).toContainText('Wrong advice is taken back from everyone');
+  await hero.getByRole('button', { name: 'Go to step 9: Taking advice back' }).click();
+  await expect(lineNow(page)).toContainText('it is taken back from everyone');
   await page.waitForTimeout(300);
   expect(await painted(page), 'the still picture changed with the step').not.toBe(a);
 });
@@ -120,7 +120,7 @@ test('home: the Android app band (download, QR and copy link to /m, the worst-da
     await page.goto(`/?theme=${theme}`);
     const band = page.getByTestId('phone-band');
     await band.scrollIntoViewIfNeeded();
-    await expect(band.getByRole('heading', { level: 2, name: 'Built for the worst day in the field.' })).toBeVisible();
+    await expect(band.getByRole('heading', { level: 2, name: 'KrishiLoop is an Android app. It works with no internet.' })).toBeVisible();
     await expect(band.getByTestId('get-app-download')).toHaveAttribute('href', '/download/KrishiLoop.apk');
     await expect(band.getByTestId('app-new').getByRole('listitem')).toHaveCount(6);
     // choosing a moment of the day shows its own screen on the phone
@@ -128,7 +128,7 @@ test('home: the Android app band (download, QR and copy link to /m, the worst-da
     await expect(band.getByTestId('app-new-5')).toHaveAttribute('aria-pressed', 'true');
     await expect(band.locator('.ph-phone-frame img.is-on')).toHaveAttribute('src', '/art/app/android-5.webp');
     await expect(band.getByTestId('open-on-phone-url')).toHaveValue(/\/m$/);
-    await expect(band.getByRole('link', { name: /Open the phone app/ })).toHaveAttribute('href', '/m');
+    await expect(band.getByRole('link', { name: /Open it in the browser/ })).toHaveAttribute('href', '/m');
     const strip = page.getByTestId('team-strip');
     await strip.scrollIntoViewIfNeeded();
     await expect(strip.getByRole('img')).toHaveCount(5);

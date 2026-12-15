@@ -1,5 +1,9 @@
+import { native } from './native';
+
 /**
  * Voice in and out with the Web Speech API (bn-BD), with graceful fallbacks everywhere.
+ *  - In the Android app (1.1+) the phone's own recogniser and voice do both jobs: a WebView has the Web Speech names
+ *    but no service behind them, so the microphone looked "blocked" and Android was never asked.
  *  - Speech to text: Chrome/Edge/Safari (webkit prefix). Firefox has none: the UI then offers typing.
  *    NOTE: in Chrome the browser sends the audio to its own speech service. The voice sheet says so.
  *  - Text to speech: uses an installed Bangla voice if there is one; otherwise we say so (a natural bn-BD
@@ -38,9 +42,13 @@ function ctor(): RecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-export const sttSupported = () => ctor() !== null;
+/** the Android app's speech bridge, when this build of the app has one */
+const app = native?.listenStart ? native : null;
+
+export const sttSupported = () => (app ? !!app.sttAvailable?.() : ctor() !== null);
 
 export type SttError = 'not-allowed' | 'no-speech' | 'audio-capture' | 'network' | 'aborted' | 'other';
+type SttEvent = { type: 'start' | 'text' | 'end' | 'error'; text?: string; final?: boolean; error?: SttError };
 
 export interface Listener {
   stop: () => void;
@@ -51,6 +59,27 @@ export function listen(
   lang: string,
   cb: { onStart?: () => void; onText: (text: string, final: boolean) => void; onEnd: () => void; onError: (e: SttError) => void },
 ): Listener | null {
+  if (app) {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<SttEvent>).detail;
+      if (d.type === 'start') cb.onStart?.();
+      else if (d.type === 'text') cb.onText((d.text ?? '').trim(), !!d.final);
+      else if (d.type === 'error') cb.onError(d.error ?? 'other');
+      else {
+        window.removeEventListener('kl:stt', on);
+        cb.onEnd();
+      }
+    };
+    window.addEventListener('kl:stt', on);
+    app.listenStart!(lang);
+    return {
+      stop: () => app.listenStop?.(),
+      abort: () => {
+        window.removeEventListener('kl:stt', on);
+        app.listenAbort?.();
+      },
+    };
+  }
   const C = ctor();
   if (!C) return null;
   const r = new C();
@@ -84,22 +113,30 @@ export function listen(
 }
 
 /* ------------------------------------------------------------------ text to speech */
-export const ttsSupported = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+export const ttsSupported = () => !!app?.speak || (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined');
 
 /** The best installed voice for a language tag ("bn-BD" -> any bn voice), or null. Voices load asynchronously. */
 export function pickVoice(tag: string): SpeechSynthesisVoice | null {
-  if (!ttsSupported()) return null;
+  if (app?.speak || !ttsSupported()) return null;
   const voices = window.speechSynthesis.getVoices();
   const base = tag.split('-')[0]!.toLowerCase();
   return voices.find((v) => v.lang.toLowerCase() === tag.toLowerCase()) ?? voices.find((v) => v.lang.toLowerCase().startsWith(base)) ?? null;
 }
 
 export function hasVoiceFor(tag: string): boolean {
-  return pickVoice(tag) !== null;
+  return app?.speak ? !!app.ttsHas?.(tag) : pickVoice(tag) !== null;
 }
 
 /** Resolves when voices are available (some browsers fire voiceschanged late), or after a short timeout. */
 export function voicesReady(): Promise<void> {
+  if (app?.speak) {
+    // the phone's voice engine starts on the first question about it (1.5 s on the test phone): ask for 4 s at most
+    return new Promise((resolve) => {
+      let n = 0;
+      const ask = () => (app.ttsReady?.() || ++n > 40 ? resolve() : void setTimeout(ask, 100));
+      ask();
+    });
+  }
   if (!ttsSupported()) return Promise.resolve();
   if (window.speechSynthesis.getVoices().length) return Promise.resolve();
   return new Promise((resolve) => {
@@ -112,7 +149,23 @@ export function voicesReady(): Promise<void> {
   });
 }
 
+let appDone: (() => void) | null = null;
+const forgetApp = () => {
+  if (appDone) window.removeEventListener('kl:tts', appDone);
+  appDone = null;
+};
+
 export function speak(text: string, tag: string, onEnd?: () => void): boolean {
+  if (app?.speak) {
+    forgetApp();
+    appDone = () => {
+      forgetApp();
+      onEnd?.();
+    };
+    window.addEventListener('kl:tts', appDone);
+    app.speak(text, tag);
+    return true;
+  }
   if (!ttsSupported()) return false;
   const synth = window.speechSynthesis;
   synth.cancel();
@@ -128,7 +181,10 @@ export function speak(text: string, tag: string, onEnd?: () => void): boolean {
 }
 
 export function stopSpeaking() {
-  if (ttsSupported()) window.speechSynthesis.cancel();
+  if (app?.speak) {
+    forgetApp();
+    app.stopSpeaking?.();
+  } else if (ttsSupported()) window.speechSynthesis.cancel();
 }
 
 /** BCP-47 tags for speech per UI language. */

@@ -6,16 +6,16 @@ import type tryStrip from './en.trystrip';
 
 const d: Record<keyof typeof tryStrip, string> = {
   'try.strip.eyebrow': 'নিজে করে দেখুন',
-  'try.strip.title': 'আসল টুলগুলো ব্যবহার করুন',
-  'try.strip.all': 'ছয়টি টুলই',
+  'try.strip.title': 'আসল টুলগুলো চালিয়ে দেখুন',
+  'try.strip.all': 'ছয়টি টুলই দেখুন',
   'try.strip.spray': 'স্প্রে করব কি?',
-  'try.strip.spraySub': 'স্লাইডার সরান, উৎসভিত্তিক নিয়ম দেখুন',
-  'try.strip.leaf': 'পাতার ছবি যাচাই',
-  'try.strip.leafSub': 'মডেল আপনার ব্রাউজারে চলে',
+  'try.strip.spraySub': 'স্লাইডার সরান, দেখুন কোন নিয়ম উত্তর দেয়',
+  'try.strip.leaf': 'পাতার ছবি পরীক্ষা করুন',
+  'try.strip.leafSub': 'এআই আপনার ব্রাউজারের ভেতরেই চলে',
   'try.strip.weather': 'আবহাওয়া সতর্কতা',
-  'try.strip.weatherSub': 'অনুশীলনের একটি সপ্তাহ টেনে ঠিক করুন',
-  'try.strip.recall': 'পরামর্শ ফেরত নেওয়া',
-  'try.strip.recallSub': 'দেখুন রসিদ "বাতিল" হয়ে যায়',
+  'try.strip.weatherSub': 'একটি অনুশীলনী সপ্তাহের আবহাওয়া বদলে দেখুন',
+  'try.strip.recall': 'পরামর্শ ফিরিয়ে নিন',
+  'try.strip.recallSub': 'দেখুন রসিদগুলো কীভাবে “বাতিল” হয়ে যায়',
 };
 
 export default d;

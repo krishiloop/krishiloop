@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * AgriTriage-Lite in the farmer app (builder P): the owner's TinyViT-11M student runs IN THE BROWSER (ONNX Runtime Web,
- * lazy), the conformal gate answers diagnose / shortlist / refer, "Why this answer?" shows the exact CAM, the attention and
+ * lazy), the conformal gate answers diagnose / shortlist / refer, "Why did the AI give this answer?" shows the exact CAM, the attention and
  * a labelled colour estimate of the spots at once (same model run), the hide-and-check (occlusion) test on request, each
  * in a drag-to-compare slider, and the signed answer is the server's own reading. The test leaf is drawn here on a canvas (no licence question).
  * Recorded mode (`?sample=1`) has no API at all: the on-device step must still work. The last test needs the live API
@@ -75,7 +75,7 @@ test('/proof: the AgriTriage-Lite tile, with its numbers and every file they com
   await expect(tile).toContainText('88% · 92%');
   await expect(tile).toContainText('80.4% → 90.4%');
   await expect(tile).toContainText('22.6% → 38.3%');
-  await expect(tile).toContainText('Research weights (trained on PlantWild, non-commercial)');
+  await expect(tile).toContainText('For research only (trained on PlantWild, non-commercial)');
   await expect(tile).toContainText('earlier MobileNetV3-S student');
   await tile.locator('summary').first().click(); // v6: the source files sit under Show more
   await expect(tile.getByRole('link')).toHaveCount(4);
@@ -91,14 +91,14 @@ test.describe('AgriTriage-Lite on the phone', () => {
       if (/\/api\/demo\/[^/]+\/agritriage/.test(r.url())) api.push(r.url());
     });
     await page.goto(REC);
-    await expect(page.getByTestId('fa-ai-weights')).toHaveText('Research weights (trained on PlantWild, non-commercial)');
+    await expect(page.getByTestId('fa-ai-weights')).toHaveText('For research only (trained on PlantWild, non-commercial)');
     await expect(page.getByTestId('fa-ai-crop-field')).toHaveAttribute('aria-pressed', 'true');
     const card = await readLeaf(page);
     await expect(card).toHaveAttribute('data-outcome', /^(diagnose|shortlist|refer)$/);
     await expect(page.getByTestId('fa-ai-outcome')).toHaveText(/Diagnosis|Take a clearer photo|Ask your officer/);
     await expect(page.getByTestId('fa-ai-top').locator('li')).not.toHaveCount(0);
     for (const li of await page.getByTestId('fa-ai-top').locator('li').all()) await expect(li).toContainText(/^Rice /); // crop known: rice only
-    await expect(page.getByTestId('fa-ai-time')).toContainText(/Model time on this phone: [\d,]+ ms/);
+    await expect(page.getByTestId('fa-ai-time')).toContainText(/The AI took [\d,]+ ms on this phone/);
     await expect(page.getByTestId('fa-ai-offline')).toContainText('needs the live server');
     expect(api, 'the photo never left the phone').toEqual([]);
 
@@ -109,24 +109,24 @@ test.describe('AgriTriage-Lite on the phone', () => {
     await axe(page, 'photo AI result, light');
   });
 
-  test('"Why this answer?": CAM and attention at once, the spots estimate labelled, views switch by keyboard', async ({ page }) => {
+  test('"Why did the AI give this answer?": CAM and attention at once, the spots estimate labelled, views switch by keyboard', async ({ page }) => {
     await page.goto(REC);
     const card = await readLeaf(page);
     const xai = page.getByTestId('fa-ai-xai');
     // the CAM comes from the same model run as the answer: it is on screen with the card, no extra run
     await expect(page.getByTestId('fa-ai-xai-cmp')).toBeVisible({ timeout: 2_000 });
     await expect(xai).toHaveAttribute('data-view', 'cam');
-    for (const name of ['Grad-CAM', 'Attention map', 'Lesion mask', 'Occlusion test']) {
+    for (const name of ['Grad-CAM', 'Attention map', 'Lesion mask', 'Hide-and-check test']) {
       await expect(xai.getByRole('tab', { name })).toBeVisible();
     }
     await expect(xai.getByRole('tab', { name: 'Grad-CAM' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('fa-ai-xai-say')).toContainText('pushed the AI most towards');
-    await expect(xai).toContainText('Ready at once: the same model run as the answer.');
+    await expect(xai).toContainText('Ready at once: it comes from the same run as the answer.');
     // exact: the 49 squares plus the fixed part rebuild the model's score in the browser too
-    await xai.getByText('What this can and cannot tell you').click();
+    await xai.getByText('What this view can tell you, and what it cannot').click();
     const err = Number(await page.getByTestId('fa-ai-xai-check').getAttribute('data-cam-error'));
     expect(err, 'CAM reconstruction error in the browser').toBeLessThan(1e-3);
-    await expect(page.getByTestId('fa-ai-xai-check')).toContainText('add up to the model’s score');
+    await expect(page.getByTestId('fa-ai-xai-check')).toContainText('add up to the AI’s score');
     await expect(xai.getByRole('slider', { name: 'Compare the photo with where the AI looked' })).toHaveAttribute('aria-valuenow', '50');
 
     // keyboard: arrows move between the views (roving focus), as in any tab list
@@ -134,13 +134,13 @@ test.describe('AgriTriage-Lite on the phone', () => {
     await page.keyboard.press('ArrowRight');
     await expect(xai).toHaveAttribute('data-view', 'attention');
     await expect(xai.getByRole('tab', { name: 'Attention map' })).toBeFocused();
-    await expect(page.getByTestId('fa-ai-xai-say')).toContainText('attention went most');
-    await expect(xai).toContainText('Ring: a square that soaks up attention');
+    await expect(page.getByTestId('fa-ai-xai-say')).toContainText('paid most attention');
+    await expect(xai).toContainText('Ring: a square that draws attention');
     await expect(xai.getByRole('slider', { name: 'Compare the photo with what the AI paid attention to' })).toBeVisible();
 
     await page.keyboard.press('ArrowRight');
     await expect(xai).toHaveAttribute('data-view', 'spots');
-    await expect(page.getByTestId('fa-ai-xai-lesion-label')).toHaveText('Lesion mask: a colour estimate, not the AI model');
+    await expect(page.getByTestId('fa-ai-xai-lesion-label')).toHaveText('Lesion mask: an estimate from colour, not from the AI');
     await expect(page.getByTestId('fa-ai-xai-severity')).toContainText(/Spots cover about [\d.]+% of the leaf\./);
     const sev = Number(await page.getByTestId('fa-ai-xai-severity').getAttribute('data-pct'));
     expect(sev, 'the drawn leaf has brown spots').toBeGreaterThan(1);
@@ -165,8 +165,8 @@ test.describe('AgriTriage-Lite on the phone', () => {
     await expect(cmp).toBeVisible({ timeout: 300_000 }); // the quick 4 x 4 map comes first
     await expect(cmp).toHaveAttribute('data-where', 'phone');
     await expect(page.getByTestId('fa-ai-xai-say')).toContainText('We hid one square at a time');
-    await expect(page.getByTestId('fa-ai-where-time')).toContainText(/Computed on this phone: [47] × [47] squares in [\d.]+ s/);
-    const slider = cmp.getByRole('slider', { name: 'Compare the photo with the hide-and-check test' });
+    await expect(page.getByTestId('fa-ai-where-time')).toContainText(/Worked out on this phone: [47] × [47] squares in [\d.]+ s/);
+    const slider = cmp.getByRole('slider', { name: 'Compare the photo with the result of the hide-and-check test' });
     await expect(slider).toHaveAttribute('aria-valuenow', '50');
     await slider.focus();
     await page.keyboard.press('ArrowLeft');
@@ -177,7 +177,7 @@ test.describe('AgriTriage-Lite on the phone', () => {
     await expect(slider).toHaveAttribute('aria-valuenow', '0');
     // the 7 x 7 pass sharpens the same comparer (the slider keeps its place)
     await expect(cmp).toHaveAttribute('data-grid', '7', { timeout: 300_000 });
-    await expect(page.getByTestId('fa-ai-where-time')).toContainText('Computed on this phone: 7 × 7 squares');
+    await expect(page.getByTestId('fa-ai-where-time')).toContainText('Worked out on this phone: 7 × 7 squares');
     await expect(slider).toHaveAttribute('aria-valuenow', '0');
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(`${REC}&theme=dark`);
@@ -197,9 +197,9 @@ test.describe('AgriTriage-Lite on the phone', () => {
       await readLeaf(page);
       await expect(page.getByTestId('fa-ai-outcome')).toHaveText(/রোগ নির্ণয়|আরও পরিষ্কার ছবি তুলুন|আপনার কর্মকর্তাকে জিজ্ঞেস করুন/);
       const xai = page.getByTestId('fa-ai-xai');
-      await expect(xai.getByRole('tab', { name: 'গ্র্যাড-ক্যাম (Grad-CAM)' })).toHaveAttribute('aria-selected', 'true');
-      await xai.getByRole('tab', { name: 'ক্ষতের মাস্ক' }).click();
-      await expect(page.getByTestId('fa-ai-xai-lesion-label')).toHaveText('ক্ষতের মাস্ক: রং দেখে অনুমান, এআই মডেল নয়');
+      await expect(xai.getByRole('tab', { name: 'গ্র্যাড-ক্যাম' })).toHaveAttribute('aria-selected', 'true');
+      await xai.getByRole('tab', { name: 'দাগের অংশ' }).click();
+      await expect(page.getByTestId('fa-ai-xai-lesion-label')).toHaveText('দাগের অংশ: রং দেখে করা অনুমান, এআইয়ের ফল নয়');
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(over, 'no horizontal page scroll').toBeLessThanOrEqual(1);
       await axe(page, 'photo AI, 390 px, bn');
@@ -215,9 +215,9 @@ test.describe('AgriTriage-Lite on the phone', () => {
     await expect(page.getByTestId('leaf-xai-cmp')).toBeVisible({ timeout: 2_000 });
     await expect(xai).toHaveAttribute('data-view', 'cam');
     await xai.getByRole('tab', { name: 'Lesion mask' }).click();
-    await expect(page.getByTestId('leaf-xai-lesion-label')).toHaveText('Lesion mask: a colour estimate, not the AI model');
-    await xai.getByRole('tab', { name: 'Occlusion test' }).click();
-    await expect(page.getByTestId('leaf-map-state')).toHaveText('Warm squares: hiding them lowered the answer the most.', { timeout: 60_000 });
+    await expect(page.getByTestId('leaf-xai-lesion-label')).toHaveText('Lesion mask: an estimate from colour, not from the AI');
+    await xai.getByRole('tab', { name: 'Hide-and-check test' }).click();
+    await expect(page.getByTestId('leaf-map-state')).toHaveText('Warm squares: hiding these lowered the score the most.', { timeout: 60_000 });
     await expect(page.locator('[data-testid="leaf-xai-cmp"][data-view="occlusion"]')).toBeVisible();
     await axe(page, '/try leaf tool with the views');
   });
@@ -257,8 +257,8 @@ test.describe('AgriTriage-Lite on the phone', () => {
     await expect(offXai).toHaveAttribute('data-view', 'cam');
     await expect(page.getByTestId('off-ai-xai-cmp').first()).toBeVisible();
     await offXai.getByRole('tab', { name: 'Lesion mask' }).click();
-    await expect(page.getByTestId('off-ai-xai-lesion-label').first()).toHaveText('Lesion mask: a colour estimate, not the AI model');
-    await offXai.getByRole('tab', { name: 'Occlusion test' }).click();
+    await expect(page.getByTestId('off-ai-xai-lesion-label').first()).toHaveText('Lesion mask: an estimate from colour, not from the AI');
+    await offXai.getByRole('tab', { name: 'Hide-and-check test' }).click();
     await page.getByTestId('off-ai-where').first().click();
     await expect(page.locator('[data-testid="off-ai-xai-cmp"][data-view="occlusion"]').first()).toHaveAttribute('data-where', 'server', { timeout: 120_000 });
     await axe(page, 'officer photo case with the views');

@@ -17,6 +17,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.WindowInsets;
@@ -37,6 +42,7 @@ import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -55,7 +61,7 @@ public class MainActivity extends Activity {
     static final String HOST = "krishiloop.vercel.app";
     static final String ORIGIN = "https://" + HOST;
     private static final String CREAM = "#faf6ee", FOREST = "#0e2419"; // the site's two page colours (lib/theme.ts)
-    private static final int REQ_FILE = 1, REQ_CAM_FILE = 2, REQ_CAM_PAGE = 3, REQ_GEO = 4;
+    private static final int REQ_FILE = 1, REQ_CAM_FILE = 2, REQ_CAM_PAGE = 3, REQ_GEO = 4, REQ_MIC = 5, REQ_MIC_PAGE = 6;
 
     private FrameLayout root;
     private WebView web;
@@ -157,6 +163,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         getSystemService(ConnectivityManager.class).unregisterNetworkCallback(network);
+        if (stt != null) stt.destroy();
+        if (tts != null) tts.shutdown();
         super.onDestroy();
     }
 
@@ -199,6 +207,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         SensorManager sm = getSystemService(SensorManager.class);
         if (sm != null) sm.unregisterListener(light);
+        quiet(); // the app left the screen: stop listening and reading
         super.onPause();
     }
 
@@ -368,13 +377,25 @@ public class MainActivity extends Activity {
             return true;
         }
 
-        /** getUserMedia: the receipt QR scanner. Video only, and only for our own pages. */
+        /**
+         * getUserMedia, only for our own pages: video for the receipt QR scanner, or sound for our own speech-to-text
+         * (when the live server runs it). Never both at once.
+         */
         @Override
         public void onPermissionRequest(PermissionRequest req) {
-            boolean video = false;
-            for (String res : req.getResources()) video |= PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res);
-            if (!video || !HOST.equals(req.getOrigin().getHost())) {
+            boolean video = false, audio = false;
+            for (String res : req.getResources()) {
+                video |= PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res);
+                audio |= PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res);
+            }
+            if (video == audio || !HOST.equals(req.getOrigin().getHost())) {
                 req.deny();
+                return;
+            }
+            if (audio) {
+                micAsk = req;
+                if (granted(Manifest.permission.RECORD_AUDIO)) grantMic(true);
+                else requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, REQ_MIC_PAGE);
                 return;
             }
             camAsk = req;
@@ -458,6 +479,146 @@ public class MainActivity extends Activity {
         } else if (req == REQ_GEO && geoCb != null) {
             geoCb.invoke(geoOrigin, ok, false);
             geoCb = null;
+        } else if (req == REQ_MIC) {
+            if (ok) listen(sttLang);
+            else sttError("not-allowed");
+        } else if (req == REQ_MIC_PAGE) {
+            grantMic(ok);
+        }
+    }
+
+    private void grantMic(boolean ok) {
+        if (micAsk == null) return;
+        if (ok) micAsk.grant(new String[] { PermissionRequest.RESOURCE_AUDIO_CAPTURE });
+        else micAsk.deny();
+        micAsk = null;
+    }
+
+    /* ------------------------------------------------------------------ voice: the phone's own speech services */
+
+    private SpeechRecognizer stt;
+    private String sttLang;
+    private TextToSpeech tts;
+    private volatile boolean ttsReady;
+    private PermissionRequest micAsk;
+
+    /** Tell the page: apps/web/src/lib/speech.ts hears `kl:stt` and `kl:tts`. */
+    private void tell(String event, String detail) {
+        web.evaluateJavascript("window.dispatchEvent(new CustomEvent('" + event + "',{detail:" + detail + "}))", null);
+    }
+
+    private void heard(Bundle b, boolean last) {
+        ArrayList<String> l = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        String text = l == null || l.isEmpty() ? "" : l.get(0);
+        if (!text.isEmpty() || last) tell("kl:stt", "{type:'text',text:" + org.json.JSONObject.quote(text) + ",final:" + last + "}");
+        if (last) tell("kl:stt", "{type:'end'}");
+    }
+
+    private void sttError(String kind) {
+        tell("kl:stt", "{type:'error',error:'" + kind + "'}");
+        tell("kl:stt", "{type:'end'}");
+    }
+
+    /**
+     * A WebView has the Web Speech names but no speech service behind them: the microphone looked "blocked" and Android
+     * was never asked (owner, 15 Dec). So the app listens with the phone's own recogniser, and asks for the microphone
+     * on the first tap. Whether it works with no internet depends on the phone: the page says so.
+     */
+    private void listen(String lang) {
+        if (!granted(Manifest.permission.RECORD_AUDIO)) {
+            sttLang = lang;
+            requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, REQ_MIC);
+            return;
+        }
+        if (stt == null) {
+            stt = SpeechRecognizer.createSpeechRecognizer(this);
+            stt.setRecognitionListener(new RecognitionListener() {
+                @Override
+                public void onReadyForSpeech(Bundle params) {
+                    tell("kl:stt", "{type:'start'}");
+                }
+
+                @Override
+                public void onPartialResults(Bundle partial) {
+                    heard(partial, false);
+                }
+
+                @Override
+                public void onResults(Bundle results) {
+                    heard(results, true);
+                }
+
+                @Override
+                public void onError(int e) {
+                    sttError(e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "not-allowed"
+                            : e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "no-speech"
+                            : e == SpeechRecognizer.ERROR_AUDIO ? "audio-capture"
+                            : e == SpeechRecognizer.ERROR_CLIENT ? "aborted"
+                            : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER
+                                    || e == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || e == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE ? "network"
+                            : "other");
+                }
+
+                @Override
+                public void onBeginningOfSpeech() {
+                }
+
+                @Override
+                public void onRmsChanged(float rms) {
+                }
+
+                @Override
+                public void onBufferReceived(byte[] buffer) {
+                }
+
+                @Override
+                public void onEndOfSpeech() {
+                }
+
+                @Override
+                public void onEvent(int type, Bundle params) {
+                }
+            });
+        }
+        stt.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName()));
+    }
+
+    /** The phone's own voice, for text we have no recorded clip for. It starts on the page's first question about it. */
+    private TextToSpeech voice() {
+        if (tts == null) {
+            tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
+            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override
+                public void onStart(String id) {
+                }
+
+                @Override
+                public void onDone(String id) {
+                    runOnUiThread(() -> tell("kl:tts", "{type:'end'}"));
+                }
+
+                @Override
+                public void onError(String id) {
+                    runOnUiThread(() -> tell("kl:tts", "{type:'end'}"));
+                }
+            });
+        }
+        return tts;
+    }
+
+    private void quiet() {
+        if (stt != null) {
+            stt.cancel();
+            tell("kl:stt", "{type:'end'}");
+        }
+        if (tts != null) {
+            tts.stop();
+            tell("kl:tts", "{type:'end'}");
         }
     }
 
@@ -508,6 +669,61 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setDark(boolean dark) {
             runOnUiThread(() -> paint(dark));
+        }
+
+        /** Speech to text with the phone's recogniser. Results reach the page as `kl:stt` events. */
+        @JavascriptInterface
+        public boolean sttAvailable() {
+            return SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void listenStart(String lang) {
+            runOnUiThread(() -> listen(lang));
+        }
+
+        @JavascriptInterface
+        public void listenStop() {
+            runOnUiThread(() -> {
+                if (stt != null) stt.stopListening();
+            });
+        }
+
+        @JavascriptInterface
+        public void listenAbort() {
+            runOnUiThread(() -> {
+                if (stt != null) stt.cancel();
+            });
+        }
+
+        /** Text to speech with the phone's voice. False until the voice engine has started. */
+        @JavascriptInterface
+        public boolean ttsReady() {
+            runOnUiThread(MainActivity.this::voice);
+            return ttsReady;
+        }
+
+        /** Never read a text in the wrong language's voice: the page asks first. */
+        @JavascriptInterface
+        public boolean ttsHas(String tag) {
+            return ttsReady && tts.isLanguageAvailable(Locale.forLanguageTag(tag)) >= TextToSpeech.LANG_AVAILABLE;
+        }
+
+        @JavascriptInterface
+        public void speak(String text, String tag) {
+            runOnUiThread(() -> {
+                if (!ttsReady) return;
+                tts.setLanguage(Locale.forLanguageTag(tag));
+                tts.setSpeechRate(0.95f);
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kl");
+            });
+        }
+
+        @JavascriptInterface
+        public void stopSpeaking() {
+            runOnUiThread(() -> {
+                if (tts != null) tts.stop();
+            });
         }
     }
 }

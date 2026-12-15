@@ -65,7 +65,7 @@ test.describe('our own Bangla voice (recorded mode)', () => {
     await page.goto('/app?sample=1&lang=bn');
     await page.getByTestId('fa-decision').getByRole('button', { name: 'রসিদ খুলুন' }).click();
     const sheet = page.getByRole('dialog');
-    await expect(sheet.locator('.stamp')).toHaveText(/খাঁটি/);
+    await expect(sheet.locator('.stamp')).toHaveText(/আসল/);
     await sheet.getByTestId('fa-rc-read').click();
     await expect.poll(() => played(page)).toEqual([CLIP_002]);
     await expect(sheet.getByTestId('fa-rc-voice').getByTestId('fa-voice-ours')).toContainText('জেমিনি');
@@ -108,7 +108,7 @@ test.describe('our own Bangla voice (recorded mode)', () => {
     await page.goto('/app?sample=1&lang=bn&field=BD-SAMPLE-01&profile=demo-farmer-d');
     await page.getByTestId('fa-action-row').filter({ hasText: 'জমিতে পানি জমে থাকতে দেবেন না' }).click();
     const sheet = page.getByRole('dialog');
-    await expect(sheet.locator('.stamp')).toHaveText(/খাঁটি/);
+    await expect(sheet.locator('.stamp')).toHaveText(/আসল/);
     await sheet.getByTestId('fa-rc-read').click();
     await expect(sheet.getByTestId('fa-rc-voice')).toContainText('বাংলা কণ্ঠ নেই');
     expect(await played(page)).toEqual([]);

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * "Try it yourself" (/try, builder I): six tools on KrishiLoop's real logic, no backend needed.
+ * "Tools" (/try, builder I): six tools on KrishiLoop's real logic, no backend needed.
  *  - Should I spray?: the planner port answers as the sliders move (keyboard), cites the rule, quote and page, abstains
  *    to the officer when no sourced rule fits, and shows an UNSIGNED receipt preview;
  *  - Take advice back: a simulated recall turns the receipts that cite the rule Recalled, and the spray tool then hands
@@ -55,7 +55,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto(PAGE);
   await page.evaluate(() => sessionStorage.removeItem('kl.sampleRecalls'));
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Six tools you can use right now');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Six tools you can try right now');
 });
 
 /* ------------------------------------------------------------------ Should I spray? */
@@ -92,9 +92,9 @@ test('should I spray: the sourced rule answers as the sliders move, by keyboard'
   for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowRight'); // 20 mm in a day
   await expect(r).toHaveAttribute('data-word', 'officer');
   await expect(r).toHaveAttribute('data-reason', 'no_matching_rule');
-  await expect(page.getByTestId('spray-abstain')).toHaveText('No sourced rule: the officer decides.');
+  await expect(page.getByTestId('spray-abstain')).toHaveText('We have no rule with a source for this, so the officer decides.');
   await expect(page.getByTestId('spray-word')).toHaveText('Ask the officer');
-  await expect(r).toContainText('No rule in our packs says "spray"');
+  await expect(r).toContainText('None of our rules says “spray”');
 });
 
 test('should I spray: the receipt preview says it is not signed and shows the team-set numbers', async ({ page }) => {
@@ -109,7 +109,7 @@ test('should I spray: the receipt preview says it is not signed and shows the te
   await expect(pv).toContainText('humid_rh_pct_min = 70');
   await expect(pv).toContainText('not from the source');
   await expect(pv).toContainText('Humid, mild days: 7 days');
-  await expect(pv).toContainText('Not signed.');
+  await expect(pv).toContainText('This preview is not signed.');
 });
 
 /* ------------------------------------------------------------------ recall, and the loop back into the spray tool */
@@ -122,7 +122,7 @@ test('take advice back: the receipts that used the rule turn Recalled, and the p
   await expect(page.getByTestId('recall-ticket-0')).toHaveAttribute('data-status', 'recalled');
   await expect(page.getByTestId('recall-ticket-0').locator('.stamp')).toHaveText('Recalled');
   await expect(page.getByTestId('recall-ticket-1')).toHaveAttribute('data-status', 'authentic');
-  await expect(page.getByTestId('recall-reach')).toContainText('4 of 20 receipts now show Recalled');
+  await expect(page.getByTestId('recall-reach')).toContainText('4 of 20 receipts now say Recalled');
 
   // the same rule is no longer served in "Should I spray?": the officer decides
   await expect(spray(page)).toHaveAttribute('data-reason', 'rule_recalled');
@@ -137,13 +137,13 @@ test('take advice back: the receipts that used the rule turn Recalled, and the p
 test('weather warnings: practice week, four checks, the rule each warning cites, bars by keyboard', async ({ page }) => {
   const w = page.getByTestId('try-weather');
   await w.scrollIntoViewIfNeeded();
-  await expect(page.getByTestId('weather-practice')).toHaveText('Practice weather, not a forecast');
+  await expect(page.getByTestId('weather-practice')).toHaveText('Practice weather, not a real forecast');
   await expect(page.getByTestId('weather-count')).toHaveText('3 warnings this week');
   await expect(page.getByTestId('weather-heavy_rain')).toHaveAttribute('data-level', 'warn');
   await expect(page.getByTestId('weather-cite-heavy_rain')).toContainText('Rule R-BDR-009 v1');
   await page.getByTestId('weather-heavy_rain').getByRole('button').click();
   await expect(page.getByTestId('weather-heavy_rain').locator('blockquote')).toContainText('ঝড়োবৃষ্টির পর ইউরিয়া সার দেয়া যাবে না');
-  await expect(page.getByTestId('weather-heavy_rain')).toContainText('Set by our team, not from the source');
+  await expect(page.getByTestId('weather-heavy_rain')).toContainText('Decided by our team, not taken from the source');
 
   await page.getByTestId('weather-preset-calm').click();
   await expect(page.getByTestId('weather-heavy_rain')).toHaveAttribute('data-level', 'clear');
@@ -160,7 +160,7 @@ test('weather warnings: practice week, four checks, the rule each warning cites,
   // no river data: unknown, never "no risk"
   await page.getByTestId('weather-river').getByRole('radio', { name: 'No river data', exact: true }).check();
   await expect(page.getByTestId('weather-flood')).toHaveAttribute('data-level', 'unknown');
-  await expect(page.getByTestId('weather-flood')).toContainText('Unknown is never "no risk"');
+  await expect(page.getByTestId('weather-flood')).toContainText('“Unknown” never means “no risk”');
   // Kenya potato cites CIP
   await page.getByTestId('weather-case').getByRole('radio', { name: 'Potato, growing', exact: true }).check();
   await page.getByTestId('weather-preset-storm').click();
@@ -172,7 +172,7 @@ test('check a receipt: an SMS code is recognised and opens the verifier', async 
   await page.getByTestId('try-receipt').scrollIntoViewIfNeeded();
   await expect(page.getByTestId('receipt-open')).toBeDisabled();
   await page.getByTestId('receipt-input').fill('hello');
-  await expect(page.getByTestId('receipt-state')).toHaveText('Not a code or receipt link yet');
+  await expect(page.getByTestId('receipt-state')).toHaveText('This is not a code or a receipt link yet');
   await page.getByTestId('receipt-input').fill('3mzx w8y9'); // any case, spaces ignored, as on the server
   await expect(page.getByTestId('receipt-state')).toHaveText('SMS code 3MZX-W8Y9');
   await page.getByTestId('receipt-input').fill('');
@@ -188,16 +188,16 @@ test('check a leaf photo: the model loads only on start, reads a drawn test leaf
   test.setTimeout(120_000);
   const leaf = page.getByTestId('try-leaf');
   await leaf.scrollIntoViewIfNeeded();
-  await expect(page.getByTestId('leaf-weights')).toHaveText('Research weights (trained on PlantWild, non-commercial)');
+  await expect(page.getByTestId('leaf-weights')).toHaveText('For research only (trained on PlantWild, non-commercial)');
   const asked = await page.evaluate(() => performance.getEntriesByType('resource').some((e) => e.name.includes('/models/agritriage/')));
   expect(asked, 'no model bytes before the visitor starts').toBe(false);
   await page.getByTestId('leaf-test').click();
   const res = page.getByTestId('leaf-result');
   await expect(res).toBeVisible({ timeout: 90_000 });
   expect(['diagnose', 'shortlist', 'refer']).toContain(await res.getAttribute('data-outcome'));
-  await expect(res).toContainText('Drawn by this page, not a real leaf');
+  await expect(res).toContainText('This page drew it. It is not a real leaf');
   await expect(page.getByTestId('leaf-top').locator('li')).toHaveCount(3);
-  await expect(page.getByTestId('leaf-map-state')).toHaveText('Warm squares: hiding them lowered the answer the most.', { timeout: 60_000 });
+  await expect(page.getByTestId('leaf-map-state')).toHaveText('Warm squares: hiding these lowered the score the most.', { timeout: 60_000 });
   // the crop is known: the same reading, gated again at once
   await page.getByTestId('leaf-crop').getByRole('radio', { name: 'Rice', exact: true }).check();
   await expect(page.getByTestId('leaf-top')).toContainText('Rice');

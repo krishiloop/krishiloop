@@ -6,7 +6,7 @@
  */
 const offices = {
   'near.card.title': 'Nearest Krishi officer',
-  'near.card.sub': 'Not sure about this one? A Krishi officer near you can take a look.',
+  'near.card.sub': 'Not sure about this? A Krishi officer near you can look at it.',
   'near.card.ask': 'Share your location to see the closest office. It stays on this phone.',
   'near.card.denied': 'We could not get your location. Pick your district:',
   'near.card.loading': 'Finding the closest office',

@@ -25,7 +25,7 @@ const map = {
   'map.country.BR': 'Brazil',
   'map.switch.hint': 'Pick a country to see its map',
   'map.switch.count': '{n} sightings',
-  'map.thin': 'GBIF has only {n} records for these pests in {country}, so most areas are empty. That shows how few records exist, not that the pests are absent.',
+  'map.thin': 'GBIF has only {n} records of these pests in {country}, so most areas are empty. That shows how few records there are. It does not show that the pests are absent.',
   'map.level.district': 'district',
   'map.level.division': 'division',
   'map.level.state': 'state',
@@ -64,7 +64,7 @@ const map = {
   'map.label.undated': 'Records with no year count too.',
   'map.label.sim': 'Made-up reports, for practice. Never added to real counts.',
   'map.reports.live': 'Farmer reports, last {days} days. Shown only when {k} or more farmers agree.',
-  'map.reports.needsLive': 'Farmer reports need the live service.',
+  'map.reports.needsLive': 'Farmer reports need the live server.',
   'map.reports.india': 'KrishiLoop has no farmer reports from India yet.',
   'map.reports.noCountry': 'KrishiLoop has no farmer reports from {country} yet.',
   'map.reports.layerOff': 'The farmer reports layer is off.',
@@ -89,7 +89,7 @@ const map = {
   'map.legend.range': '{from} to {to}',
   'map.legend.plus': '{n} or more',
   'map.legend.reports': 'Ring: farmers who reported in the last {days} days',
-  'map.legend.sim': 'Dashed ring and stripes: simulated practice data',
+  'map.legend.sim': 'Dashed ring and stripes: made-up practice data',
 
   /* the area panel */
   'map.panel.title': '{area} ({level}, {country})',
@@ -109,12 +109,12 @@ const map = {
   'map.watch.pack.KE': 'Our Kenya potato late blight rules, each quoted from its source:',
   'map.watch.pack.IN': 'Our rules for India:',
   'map.watch.source': '{publisher}, page {page}',
-  'map.watch.noRule': 'We have no sourced rule yet for {pests} in {country}.',
-  'map.watch.noCountry': 'We have no sourced rule for {country} yet.',
+  'map.watch.noRule': 'We have no rule with a source yet for {pests} in {country}.',
+  'map.watch.noCountry': 'We have no rule with a source for {country} yet.',
 
   /* credits */
   'map.credit.sightings': 'Sightings:',
-  'map.credit.gbif': 'GBIF occurrence counts, asked on {date} and stored with this page (the page does not call GBIF).',
+  'map.credit.gbif': 'Counts of GBIF records, requested on {date} and stored with this page (the page itself does not contact GBIF).',
   'map.credit.licences': 'Licences of these records: {list}.',
   'map.credit.keys': 'GBIF taxon keys:',
   'map.credit.borders': 'Borders, {country}:',

@@ -92,3 +92,29 @@ this time: Claude worked from the requests and the standing rules (`AGENTS.md`, 
   button's edge was 18% ink and vanished on cream; the third row of the inbox preview was faded to 56%; the tool
   tiles' second line was faded to 88%; a disabled button was faded to 45%. Each is fixed where it is defined. The
   palette itself is unchanged.
+
+## E. Voice, one clear app, and plain words (15 Dec 2026, verbatim)
+
+> yes. also in the mobile app, the voice recording is not working. its not even not asking for permission. also, the voice modle aslo not working proeprly. ....overall, the apps and websites most of the pages texts are zibrish and not meaningful and we don't understand anything from reading them. very confusing. plz update this....also, about the web app, why is there a different web app for mobile, then a different apk for mobile..?. also, know one eill understand this. they click on the app button and gose to web app
+
+> ....its not even understandable that there is a seperate mobile apk.
+
+**What was found, and what changed**
+
+- **Voice in the Android app.** Android's WebView has the Web Speech names (`webkitSpeechRecognition`) but no speech
+  service behind them, and no `speechSynthesis` at all. So a tap on the microphone said "The microphone is blocked"
+  without Android ever being asked, and any text without a recorded clip could not be read aloud. The app (1.1) now
+  has the `RECORD_AUDIO` permission and uses the phone's own recogniser and voice through `KrishiLoopNative`
+  (`MainActivity.java`, `apps/web/src/lib/speech.ts`). Checked on the emulator; nobody has spoken to it yet.
+- **One app.** The top bar's button is now "Get the app": the Android download first, then "No Android phone? Use the
+  same app in your browser." The phone menu's button downloads the APK instead of opening the web version. "Farmer
+  app" in the navigation is "Try the app". The home page's Android section is titled "KrishiLoop is an Android app.
+  It works with no internet."
+- **Plain words.** The English was slogans made of fragments ("One loop, five steps", "Recall a rule. Watch it
+  spread.", "Five leaves, one count") and our own words with no explanation (receipt, recall, gate, engine, planner);
+  the Bangla translated those word for word. The navigation, home page, phone app, farmer screens, weather, leaf
+  photo, receipt check, tools, map and About were rewritten as full sentences that say what the thing is and what the
+  reader gets, in both languages (`scratch`-side patches applied to `en.*.ts` and `bn.*.ts`). Rules for the next
+  writer are in `apps/web/DESIGN.md`. Numbers, sources, rule text, the SMS template and the recorded-voice notices
+  were not changed. **Not rewritten:** the Evidence, Photo AI accuracy and Officer desk pages (they only got the same
+  Bangla words for officer, recall, signature and authentic). The Bangla is still machine-written.

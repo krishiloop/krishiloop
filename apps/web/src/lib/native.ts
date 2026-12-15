@@ -11,6 +11,18 @@ interface Native {
   setDark(dark: boolean): void;
   /** One light tick (a tab changed, a photo was read). */
   haptic(): void;
+  /**
+   * From app 1.1: the phone's own speech recogniser and voice (lib/speech.ts). A WebView has the Web Speech names but
+   * nothing behind them. Results arrive as `kl:stt` and `kl:tts` window events. Optional: app 1.0 lacks them.
+   */
+  sttAvailable?(): boolean;
+  listenStart?(lang: string): void;
+  listenStop?(): void;
+  listenAbort?(): void;
+  ttsReady?(): boolean;
+  ttsHas?(tag: string): boolean;
+  speak?(text: string, tag: string): void;
+  stopSpeaking?(): void;
 }
 
 export const native: Native | undefined = typeof window === 'undefined' ? undefined : (window as { KrishiLoopNative?: Native }).KrishiLoopNative;

@@ -148,8 +148,8 @@ test.describe('recorded console', () => {
 
   test('Bangla', async ({ page }) => {
     await page.goto('/officer?sample=1&lang=bn');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('অফিসারের ডেস্ক');
-    await expect(page.getByRole('tab', { name: /নিয়ম ও প্রত্যাহার/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('কর্মকর্তাদের পাতা');
+    await expect(page.getByRole('tab', { name: /নিয়ম ও বাতিল/ })).toBeVisible();
   });
 
   test('axe: inbox, recall with the dialog open, light and dark', async ({ page }) => {
