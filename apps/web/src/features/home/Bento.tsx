@@ -72,7 +72,7 @@ function InboxStack() {
   return (
     <ul className="m-0 list-none space-y-2 p-0" aria-hidden>
       {rows.map((k, i) => (
-        <li key={k} className="flex items-center gap-3 rounded-[12px] border border-rule bg-paper/70 px-3 py-2.5 text-[0.82rem] text-ink-2" style={{ opacity: 1 - i * 0.22, transform: `scale(${1 - i * 0.03})` }}>
+        <li key={k} className="flex items-center gap-3 rounded-[12px] border border-rule bg-paper/70 px-3 py-2.5 text-[0.82rem] text-ink-2" style={{ opacity: 1 - i * 0.1, transform: `scale(${1 - i * 0.03})` }}>
           <Headset size={15} className="flex-none text-wait" />
           <span className="truncate">{t(k)}</span>
         </li>

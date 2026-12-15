@@ -33,7 +33,7 @@
 }
 .btn:disabled,
 .btn[aria-disabled="true"] {
-  opacity: 0.45;
+  opacity: 0.55; /* 0.45 left white words on pale green too faint to read in the light theme */
   cursor: not-allowed;
 }
 /* the one action: a liquid mustard pill with an ambient glow; on hover a lighter wave rises through it (kit.css .liquid) */
@@ -76,6 +76,10 @@
   background: linear-gradient(180deg, color-mix(in oklab, var(--color-ink) 6%, transparent), color-mix(in oklab, var(--color-ink) 2%, transparent));
   color: var(--color-ink);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+/* on cream an 18% edge all but vanished: the button could not be told from the card behind it (owner, 15 Dec) */
+[data-theme="light"] .btn-secondary {
+  border-color: color-mix(in oklab, var(--color-ink) 32%, transparent);
 }
 .btn-ghost {
   background: transparent;

@@ -242,9 +242,9 @@ test('the simulated outbreak: its own toggle, labelled and stamped, never added 
 test('Bangla: the map in Bangla', async ({ page }) => {
   await page.goto(MAP.replace('lang=en', 'lang=bn'));
   await firstMap(page);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('কোথায় কোথায় পোকা ও রোগ দেখা গেছে');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('কোথায় কোথায় পোকা ও রোগ দেখা গেছে');
   await expect(page.getByRole('radiogroup', { name: 'দেশ', exact: true })).toBeVisible();
-  await expect(page.getByTestId('map-pests')).toContainText('বাদামি গাছফড়িং');
+  await expect(page.getByTestId('map-pests')).toContainText('বাদামি গাছফড়িং');
 });
 
 for (const theme of ['light', 'dark'] as const) {

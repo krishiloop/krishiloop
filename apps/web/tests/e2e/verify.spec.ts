@@ -138,7 +138,7 @@ test.describe('recorded receipt', () => {
   test('Bangla, at phone width, fits', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/verify/${HERO}?sample=1&lang=bn`);
-    await expect(page.getByTestId('verdict-line')).toHaveText('এই পরামর্শ আসল, কিছু বদলানো হয়নি।');
+    await expect(page.getByTestId('verdict-line')).toHaveText('এই পরামর্শ আসল, কিছু বদলানো হয়নি।');
     await expect(page.getByTestId('receipt-doc')).toBeVisible();
     await noOverflow(page);
   });

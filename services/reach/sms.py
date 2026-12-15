@@ -25,7 +25,7 @@ _SLOTS = re.compile(r"\{(decision|rule|code|url)\}")
 # the web dictionaries' words (en.farmer.ts / bn.farmer.ts fa.sms.template; en.ui.ts / bn.ui.ts ui.decision.* ui.kind.*)
 TEMPLATES = {
     "en": "KrishiLoop: {decision}. Rule {rule}. Check receipt {code}: {url}",
-    "bn": "কৃষিলুপ: {decision}। নিয়ম {rule}। রসিদ যাচাই {code}: {url}",
+    "bn": "কৃষিলুপ: {decision}। নিয়ম {rule}। রসিদ যাচাই {code}: {url}",
 }
 DECISION_WORDS = {
     "en": {"dont_spray": "No spray needed", "recheck": "Re-check", "spray": "Act now"},

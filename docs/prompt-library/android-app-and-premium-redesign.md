@@ -60,3 +60,35 @@ this time: Claude worked from the requests and the standing rules (`AGENTS.md`, 
 - The website band tells that day in six lines of type on a ruled page, each with its real screen.
 - The checks that had been left open were run (see `apps/android/README.md`, "Checked, and not checked").
 
+
+## D. Four fixes after the first deploy (15 Dec 2026, verbatim)
+
+> for bangla language font, use avro keyboard structure for proper bangla language sentence. In the section of a real expert when unsure looks a option of Count above the bar: call your officer collapse fix now properly.
+
+> When we click on the search button from the bottom page, the search option appear only on the top of the page but we want appear it on instant place.
+
+> In the bright mode some places color combination looks so brighty, we can't differentiate with others color.
+
+**What was found, and what changed**
+
+- **The officer plate** on the home page stacked its two rows on top of each other, so the back row's words showed
+  half-cut. They are now two full rows (`home.css` `.pi-inbox`).
+- **Search** is a native modal dialog, but the `.glass` class set `position: relative` on it, which un-fixes a modal:
+  it opened at the top of the page, out of sight for anyone who had scrolled down. `dialog.palette` is now fixed
+  (`kit.css`). The search and the officer inbox filter also compare typed text in one Unicode form, so Bangla typed
+  with Avro matches either spelling.
+- **Bangla.** Two things were measured in a real browser:
+  - Bangla inside monospace text (dates, counts, sizes; on all ten pages checked) fell back to whatever font the
+    device had. The mono stack now names Hind Siliguri, so all Bangla uses one font.
+  - The dictionaries stored য়, ড় and ঢ় as a letter plus a dot. They draw the same (checked pixel for pixel in five
+    fonts), but the Avro keyboard types them as one character, so copied text and searches did not match typed
+    Bangla. The 18 Bangla dictionaries and the server's matching SMS words now use the single characters (1,414
+    letters); a unit test keeps it so. **Not changed, on purpose:** Bangla inside signed receipts, rule files, the
+    recorded sample data and the evaluation runs. Their bytes are hashed, signed or evidence.
+  - This did not review the wording. The Bangla is still machine-written and needs a native reader.
+- **Light theme.** Text contrast was measured on the pixels of 175 screens, because the automated check skips text
+  that sits on a wash. The faults: glass inside a dark band was whitened by the light theme, so white words sat on
+  near-white (the chatbot quote on the home page, and "Check a receipt" in the footer of every page); a secondary
+  button's edge was 18% ink and vanished on cream; the third row of the inbox preview was faded to 56%; the tool
+  tiles' second line was faded to 88%; a disabled button was faded to 45%. Each is fixed where it is defined. The
+  palette itself is unchanged.

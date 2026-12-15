@@ -30,6 +30,13 @@ describe('Bangla dictionary', () => {
     expect(copied.filter((k) => !allowed.has(k))).toEqual([]);
   });
 
+  // owner, 15 Dec: spell Bangla the way the Avro keyboard types it. য়, ড়, ঢ়, ো and ৌ are one character each, never
+  // a letter plus a dot or two vowel signs (they draw the same, but copied text and searches then match typed Bangla).
+  it('is spelled the way the Avro keyboard types it', () => {
+    const split = /[ডঢয]়|ে[াৗ]/;
+    expect(keys.filter((k) => bn[k] && split.test(bn[k]))).toEqual([]);
+  });
+
   it('never uses the word "correct" in any language', () => {
     const hits = keys.filter((k) => /\bcorrect(ly|ness)?\b/i.test(en[k]));
     expect(hits).toEqual([]);

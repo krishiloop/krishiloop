@@ -865,11 +865,11 @@
 /* the officer's inbox: three "not sure" cases fanned like cards */
 .pi-inbox {
   display: grid;
-  padding: 20px 6px 34px;
+  gap: 10px;
+  padding: 20px 6px;
 }
+/* two full rows, one under the other: stacked on top of each other, the back row's words showed half-cut (owner, 15 Dec) */
 .pi-inbox > li {
-  grid-area: 1 / 1;
-  /* (the cards behind are covered; they fade by colour, not opacity, so any visible text stays AA) */
   display: flex;
   align-items: center;
   gap: 12px;
@@ -880,10 +880,6 @@
   color: var(--color-ink-2);
   font-size: 0.9rem;
   box-shadow: 0 24px 40px -28px rgb(0 0 0 / 0.8);
-  translate: 0 calc(var(--k) * 24px);
-  scale: calc(1 - var(--k) * 0.05);
-  z-index: calc(3 - var(--k));
-  transform-origin: 50% 100%;
 }
 @media (prefers-reduced-motion: reduce) {
   .pi-sweep,

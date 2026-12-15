@@ -34,8 +34,8 @@ export function CommandPalette({ routes }: { routes: { to: string; key: Key }[] 
     [routes, t, theme, nav],
   );
   const shown = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return s ? items.filter((i) => `${i.label} ${i.hint ?? ''}`.toLowerCase().includes(s)) : items;
+    const s = q.trim().toLowerCase().normalize('NFC'); // NFC on both sides: Bangla typed with Avro matches either spelling
+    return s ? items.filter((i) => `${i.label} ${i.hint ?? ''}`.toLowerCase().normalize('NFC').includes(s)) : items;
   }, [items, q]);
 
   useEffect(() => {

@@ -93,7 +93,7 @@ test.describe('our own Bangla voice (recorded mode)', () => {
     await expect(sheet.locator('.stamp')).toHaveText(/বাতিল/);
     await sheet.getByTestId('fa-rc-read').click();
     const notice = sheet.getByTestId('fa-voice-notice');
-    await expect(notice).toContainText('এই পরামর্শ বাতিল হয়েছে');
+    await expect(notice).toContainText('এই পরামর্শ বাতিল হয়েছে');
     await expect(notice).not.toContainText('স্প্রে দরকার নেই');
     await expect.poll(() => played(page)).toEqual([RECALL_BN]); // the notice's own clip, never CLIP_002
     expect(await spoken(page)).toEqual([]);

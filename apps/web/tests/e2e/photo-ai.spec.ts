@@ -199,7 +199,7 @@ test.describe('AgriTriage-Lite on the phone', () => {
       const xai = page.getByTestId('fa-ai-xai');
       await expect(xai.getByRole('tab', { name: 'গ্র্যাড-ক্যাম (Grad-CAM)' })).toHaveAttribute('aria-selected', 'true');
       await xai.getByRole('tab', { name: 'ক্ষতের মাস্ক' }).click();
-      await expect(page.getByTestId('fa-ai-xai-lesion-label')).toHaveText('ক্ষতের মাস্ক: রং দেখে অনুমান, এআই মডেল নয়');
+      await expect(page.getByTestId('fa-ai-xai-lesion-label')).toHaveText('ক্ষতের মাস্ক: রং দেখে অনুমান, এআই মডেল নয়');
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(over, 'no horizontal page scroll').toBeLessThanOrEqual(1);
       await axe(page, 'photo AI, 390 px, bn');

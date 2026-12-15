@@ -32,11 +32,11 @@ export function InboxPanel({ selectedId, onSelect, onClose }: { selectedId: stri
   const activeId = selectedId ?? autoId;
   const selected = activeId ? (items.find((i) => i.item_id === activeId) ?? null) : null;
   const counts = { open: items.filter((i) => i.status === 'open').length, resolved: items.filter((i) => i.status === 'resolved').length, all: items.length };
-  const q = query.trim().toLowerCase();
+  const q = query.trim().toLowerCase().normalize('NFC'); // NFC on both sides: Avro-typed Bangla matches either spelling
   const shown = items
     .filter((i) => filter === 'all' || i.status === filter)
     .filter((i) => !urgentOnly || isUrgent(i))
-    .filter((i) => !q || [i.farmer_display_name, i.field_id, i.question ?? '', reasonTitle(i.reason_code, t), i.item_id].some((v) => v.toLowerCase().includes(q)));
+    .filter((i) => !q || [i.farmer_display_name, i.field_id, i.question ?? '', reasonTitle(i.reason_code, t), i.item_id].some((v) => v.toLowerCase().normalize('NFC').includes(q)));
   const urgentCount = items.filter((i) => (filter === 'all' || i.status === filter) && isUrgent(i)).length;
 
   // a case opened by link stays in view even when the filter would hide it

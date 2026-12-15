@@ -160,3 +160,20 @@ test('loader: the mark is drawn by the HTML alone, stays out of the way, and sho
   await page.goto('/about');
   await expect(page.locator('#kl-boot')).toHaveCount(0);
 });
+
+// owner, 15 Dec: search opened at the top of the page, out of sight for anyone at the bottom; and the officer plate's
+// two rows lay on top of each other, the back one half-cut
+test('home: search opens on the screen you are looking at, and the officer plate shows two separate rows', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/');
+  const rows = page.locator('#pi-officer .pi-inbox li');
+  await rows.first().scrollIntoViewIfNeeded();
+  await expect(rows).toHaveCount(2);
+  const [a, b] = [await rows.nth(0).boundingBox(), await rows.nth(1).boundingBox()];
+  expect(b!.y).toBeGreaterThanOrEqual(a!.y + a!.height);
+  await page.keyboard.press('Control+k'); // well down the page by now
+  const box = await page.locator('dialog.palette').boundingBox();
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(900);
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(900);
+});

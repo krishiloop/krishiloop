@@ -217,7 +217,7 @@ test.describe('recorded mode (deterministic)', () => {
       await today.focus();
       await page.keyboard.press('ArrowRight');
       await expect(page.getByRole('tab', { name: 'প্রশ্ন' })).toHaveAttribute('aria-selected', 'true');
-      await expect(page.getByRole('tabpanel')).toContainText('আপনার জমি নিয়ে প্রশ্ন করুন');
+      await expect(page.getByRole('tabpanel')).toContainText('আপনার জমি নিয়ে প্রশ্ন করুন');
       await page.keyboard.press('End');
       await expect(page.getByRole('tab', { name: 'রসিদ' })).toHaveAttribute('aria-selected', 'true');
       await page.getByTestId('fa-guide').click();

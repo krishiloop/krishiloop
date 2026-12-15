@@ -291,6 +291,16 @@ Do not bring back gradient washes, glass, tinted icon tiles, small-caps labels, 
 ## Don'ts
 - No indigo-to-purple gradients, no cyan glow on slate, no neon, robots, brains or decorative 3D.
 - No glass under body text.
+- Light theme, checked on the pixels on 15 Dec (the automated contrast check skips text that sits on a wash):
+  - Glass inside a dark band (`.band-night`) keeps the dark glass. The light theme's white glass under light words
+    could not be read.
+  - Do not fade words with `opacity` to rank them. Use `text-ink-2` / `text-ink-3`, which are checked colours.
+  - A secondary button's edge is 32% ink in the light theme; 18% vanished on cream.
+- Bangla: every font stack that can show Bangla names Hind Siliguri (the mono stack too). Dictionary text uses the
+  single characters the Avro keyboard types (য়, ড়, ঢ়, ো, ৌ); `i18n.test.ts` checks it. Never change the bytes of
+  Bangla inside signed receipts, rule files or recorded data.
+- A modal `<dialog>` must stay `position: fixed`. `.glass` sets `relative`, so a glass dialog needs its own rule
+  (`dialog.palette`), or it opens at the top of the page.
 - No number on screen that is not measured or sourced; synthetic and replay results say so next to the number.
 - No em dashes in UI copy.
 - Never say a receipt is "correct": it is Authentic, Recalled or Cannot verify.

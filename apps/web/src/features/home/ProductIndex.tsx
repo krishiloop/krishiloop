@@ -321,10 +321,10 @@ export function ProductIndex() {
             to="/officer"
             art={
               <ul className="pi-inbox m-0 list-none p-0" aria-hidden data-stagger>
-                {(['story.recall.r001', 'story.recall.r010'] as Key[]).map((k, i) => (
-                  <li key={k} style={{ '--k': i } as CSSProperties}>
+                {(['story.recall.r001', 'story.recall.r010'] as Key[]).map((k) => (
+                  <li key={k}>
                     <Headset size={16} className="flex-none text-wait" />
-                    <span className="truncate">{t(k)}</span>
+                    <span className="min-w-0">{t(k)}</span>
                   </li>
                 ))}
               </ul>

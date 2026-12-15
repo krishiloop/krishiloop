@@ -185,7 +185,7 @@
   --font-sans: "Inter", "Inter Fallback", "Hind Siliguri", "Hind Siliguri Fallback", "Anek Devanagari Variable", ui-sans-serif, system-ui, "Nirmala UI", sans-serif;
   --font-display: "Fraunces", "Fraunces Fallback", "Hind Siliguri", "Hind Siliguri Fallback", "Anek Devanagari Variable", Georgia, "Nirmala UI", serif;
   --font-serif: "Fraunces", "Fraunces Fallback", "Tiro Bangla", ui-serif, Georgia, "Nirmala UI", serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: "Geist Mono Variable", "Hind Siliguri", "Hind Siliguri Fallback", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --text-display: clamp(3.2rem, 0.9rem + 8vw, 9rem);
   --text-display--line-height: 0.95;

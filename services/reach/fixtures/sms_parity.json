@@ -2,7 +2,7 @@
   "note": "Shared by tests/test_reach.py (services/reach/sms.py) and apps/web/src/features/verify/reachParity.test.ts (apps/web/src/features/farmer/sms.ts and the web dictionaries). Both must produce `expected` exactly.",
   "templates": {
     "en": "KrishiLoop: {decision}. Rule {rule}. Check receipt {code}: {url}",
-    "bn": "কৃষিলুপ: {decision}। নিয়ম {rule}। রসিদ যাচাই {code}: {url}"
+    "bn": "কৃষিলুপ: {decision}। নিয়ম {rule}। রসিদ যাচাই {code}: {url}"
   },
   "decision_words": {
     "en": {
@@ -72,8 +72,8 @@
       "code": "7KQ2MX4P",
       "public_base": "https://krishiloop.example",
       "expected": {
-        "text": "কৃষিলুপ: স্প্রে দরকার নেই। নিয়ম R-PLB-002 v1। রসিদ যাচাই 7KQ2-MX4P: https://krishiloop.example/v/7KQ2-MX4P",
-        "units": 107,
+        "text": "কৃষিলুপ: স্প্রে দরকার নেই। নিয়ম R-PLB-002 v1। রসিদ যাচাই 7KQ2-MX4P: https://krishiloop.example/v/7KQ2-MX4P",
+        "units": 106,
         "unicode": true,
         "limit": 70,
         "segments": 2
@@ -112,8 +112,8 @@
       "code": "ZZZZ0000",
       "public_base": "https://krishiloop.example",
       "expected": {
-        "text": "কৃষিলুপ: আবার দেখুন। নিয়ম R-ABC-002 v2। রসিদ যাচাই ZZZZ-0000: https://krishiloop.example/v/ZZZZ-0000",
-        "units": 101,
+        "text": "কৃষিলুপ: আবার দেখুন। নিয়ম R-ABC-002 v2। রসিদ যাচাই ZZZZ-0000: https://krishiloop.example/v/ZZZZ-0000",
+        "units": 100,
         "unicode": true,
         "limit": 70,
         "segments": 2
@@ -150,8 +150,8 @@
       "code": "HJKM9WXY",
       "public_base": "https://krishiloop.example",
       "expected": {
-        "text": "কৃষিলুপ: ভালো চর্চা। নিয়ম R-ABC-006 v1। রসিদ যাচাই HJKM-9WXY: https://krishiloop.example/v/HJKM-9WXY",
-        "units": 101,
+        "text": "কৃষিলুপ: ভালো চর্চা। নিয়ম R-ABC-006 v1। রসিদ যাচাই HJKM-9WXY: https://krishiloop.example/v/HJKM-9WXY",
+        "units": 100,
         "unicode": true,
         "limit": 70,
         "segments": 2

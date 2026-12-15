@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "code": 1,
   "bytes": 18221593,
-  "sha256": "12e5a7c04a5aaed6164f3e8ef2dbeb0786cb8eb61c19e65e4e9dcfb0fc421645",
+  "sha256": "5db22c7d3c1875672c38d1e9cee6bd94d3ca15eb7c037755678e3cba39f49d42",
   "minAndroid": "7.0",
   "signed": "release"
 }

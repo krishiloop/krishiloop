@@ -80,7 +80,8 @@
   position: relative;
   z-index: 3;
 }
-[data-theme="light"] .glass {
+/* not inside a dark band: there the words are light, and whitened glass under them could not be read (owner, 15 Dec) */
+[data-theme="light"] .glass:not(.band-night *) {
   background:
     linear-gradient(160deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.35)),
     var(--glass-bg);
@@ -89,7 +90,7 @@
     inset 0 -1px 0 rgb(19 35 26 / 0.05),
     0 18px 40px -24px rgb(19 35 26 / 0.35);
 }
-[data-theme="light"] .glass::before {
+[data-theme="light"] .glass:not(.band-night *)::before {
   background: linear-gradient(140deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.2) 40%, color-mix(in oklab, var(--color-accent) 45%, transparent));
 }
 /* Gecko and old WebKit without backdrop-filter: a solid, still readable glass */
@@ -671,6 +672,11 @@ html.lenis body {
 }
 
 /* ------------------------------------------------------------------ command palette: no open animation (keyboard tool) */
+/* .glass sets position: relative, which un-fixes a modal dialog: it then opened at the top of the page, out of sight
+   for anyone who had scrolled down (owner, 15 Dec). Fixed keeps it on the screen you are looking at. */
+dialog.palette {
+  position: fixed;
+}
 dialog.palette::backdrop {
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
